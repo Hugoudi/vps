@@ -35,6 +35,8 @@ import { TransparenciaPortaisScraper } from "./transparencia-portais";
 import { PortalTransparenciaScraper } from "./portal-transparencia";
 import { BncScraper } from "./bnc";
 import { HttpPortalScraper } from "./http-portal";
+import { PortalComprasScraper } from "./portal-compras";
+
 import type { IPortalScraper } from "./types";
 
 export * from "./types";
@@ -71,7 +73,8 @@ const SCRAPERS: Record<string, IPortalScraper> = {
   TRANSPARENCIA_PORTAIS: new TransparenciaPortaisScraper(), // ✅ Genérico para portais de transparência
   PORTAL_TRANSPARENCIA: new PortalTransparenciaScraper(),   // ✅ Portal da Transparência (API)
   // ─── Plataformas do Licitante Prime (cobertura competitiva) ───
-  BNC: new BncScraper(),                            // ✅ Bolsa Nacional de Compras (HTML, 100+ lic)
+  BNC: new BncScraper(),                            // ? Bolsa Nacional de Compras (HTML, 100+ lic)
+  PORTAL_COMPRAS: new PortalComprasScraper(),       // Portal de Compras Publicas (SSR, nacional)
   COMPRAS_MG: new HttpPortalScraper("COMPRAS_MG"),  // ✅ Compras MG (HTTP/HTML)
   PROCERGS: new HttpPortalScraper("PROCERGS"),      // ✅ PROCERGS (HTTP/HTML)
   FIORILLI: new HttpPortalScraper("FIORILLI"),      // ✅ Fiorilli (HTTP/HTML)
@@ -92,4 +95,5 @@ export {
   ComprasGoScraper, PortalCaixaScraper, SigaRjScraper, TransparenciaPortaisScraper,
   PortalTransparenciaScraper,
   BncScraper, HttpPortalScraper,
+  PortalComprasScraper,
 };
