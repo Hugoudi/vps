@@ -1,0 +1,743 @@
+openapi: 3.0.1
+info:
+  title: E-Nota Integração BI
+  description: |
+    ### Parâmetros de query
+
+    #### Seleção de Campos
+    Através do parâmetro `fields`, presente em determinadas APIs, é possível especificar exatamente quais campos deseja-se receber de volta em cada registro.
+
+    Considere o seguinte registro:
+    ```json
+    {
+        "id": 1,
+        "nome": "Exemplo",
+        "endereco": {
+            "logradouro": "Logradouro",
+            "bairro": "Bairro",
+            "cidade": "Cidade"
+        }
+    }
+    ```
+    Para receber apenas o `id` e o `nome`, use a notação 'id, nome'. Para detalhes específicos do endereço, como `logradouro` e `bairro`, você pode optar pela notação de ponto — 'endereco.logradouro, endereco.bairro' — ou agrupar campos com parênteses: 'endereco(logradouro, bairro)'. Essa organização facilita consultas estruturadas e claras.
+
+    #### Filtragem de Registros
+    O parâmetro `filter` permite a seleção refinada de registros através de expressões que combinam operadores lógicos (`and`, `or`) e operadores de comparação adaptados ao tipo de dado.
+
+    Operadores de comparação disponíveis:
+    - **Texto**: `=`, `!=`, `like`; Ex.: `campo = 'valor' or campo like 'val%'`
+    - **Numérico**: `=`, `!=`, `>`, `>=`, `<`, `<=`; Ex.: `campo >= 1 and campo <= 10`
+    - **Data**: `=`, `!=`, `>`, `>=`, `<`, `<=`; Ex.: `campo >= '2023-01-01' and campo <= '2023-12-31'`
+
+    #### Ordenação de Resultados
+    Utilizando o parâmetro `sort`, é possível definir a ordem em que os dados são apresentados, seja de maneira ascendente (`asc`) para uma sequência do menor para o maior valor, ou descendente (`desc`), do maior para o menor.
+
+    Operadores de ordenação:
+    - `Asc`: Ordena de forma crescente.
+    - `Desc`: Ordena de forma decrescente.
+  version: v1
+servers:
+- url: https://e-nota.suite.betha.cloud
+security:
+- BearerAuth: []
+  UserAccessAuth: []
+paths:
+  /integracoes-bi/v1/notas-fiscais/carga-inicial:
+    get:
+      summary: Listagem de notas fiscais por data fato gerador inicial
+      description: |-
+        Todos os escopos são necessários
+        - Leitura de dados de notas eletrônicas (e-nota.suite.betha.cloud/auth/integracoes-bi.leitura)
+      parameters:
+      - name: dataFatoGeradorInicial
+        in: query
+        schema:
+          type: string
+          format: date-time
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: Listagem de notas fiscais por data fato gerador inicial
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  offset:
+                    type: number
+                  limit:
+                    type: number
+                  hasNext:
+                    type: boolean
+                  content:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/API-1_NotasFiscaisIntegracao'
+      security:
+      - BearerAuth: []
+        UserAccessAuth: []
+  /integracoes-bi/v1/notas-fiscais/carga-incremental:
+    get:
+      summary: "Listagem de notas fiscais por período. Os parâmetros dataRegistroInicial\
+        \ e dataRegistroFinal são as datas de inclusão ou última alteração do registro\
+        \ da nota fiscal, apresentado peloscampos dhCriacao e dhAlteracao"
+      description: |-
+        Todos os escopos são necessários
+        - Leitura de dados de notas eletrônicas (e-nota.suite.betha.cloud/auth/integracoes-bi.leitura)
+      parameters:
+      - name: dataRegistroInicial
+        in: query
+        schema:
+          type: string
+          format: date-time
+      - name: dataRegistroFinal
+        in: query
+        schema:
+          type: string
+          format: date-time
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: "Listagem de notas fiscais por período. Os parâmetros dataRegistroInicial\
+            \ e dataRegistroFinal são as datas de inclusão ou última alteração do\
+            \ registro da nota fiscal, apresentado peloscampos dhCriacao e dhAlteracao"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  offset:
+                    type: number
+                  limit:
+                    type: number
+                  hasNext:
+                    type: boolean
+                  content:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/API-1_NotasFiscaisIntegracao'
+      security:
+      - BearerAuth: []
+        UserAccessAuth: []
+components:
+  schemas:
+    API-1_Enum_NaturezaOperacao:
+      type: string
+      description: |
+        Descrição:
+        * TRIBUTACAO_MUNICIPIO: Tributação no Município
+        * TRIBUTACAO_FORA_MUNICIPIO: Tributação fora do Município
+        * ISENCAO: Isenção
+        * IMUNE: Imune
+        * EXIGIBILIDADE_DECISAO_JUDICIAL: Exigibilidade suspensa por decisão judicial
+        * EXIGIBILIDADE_PROCEDIMENTO_ADMNISTRATIVO: Exigibilidade suspensa por procedimento administrativo
+        * NAO_INCIDENCIA: Não incidência
+        * EXPORTACAO: Exportação
+      enum:
+      - TRIBUTACAO_MUNICIPIO
+      - TRIBUTACAO_FORA_MUNICIPIO
+      - ISENCAO
+      - IMUNE
+      - EXIGIBILIDADE_DECISAO_JUDICIAL
+      - EXIGIBILIDADE_PROCEDIMENTO_ADMNISTRATIVO
+      - NAO_INCIDENCIA
+      - EXPORTACAO
+    API-1_Enum_PessoasTipo:
+      type: string
+      description: |
+        Descrição:
+        * FISICA: Física
+        * JURIDICA: Jurídica
+        * ESTRANGEIRA: Estrangeiro
+      enum:
+      - FISICA
+      - JURIDICA
+      - ESTRANGEIRA
+    API-1_Enum_PorteEmpresa:
+      type: string
+      description: |
+        Descrição:
+        * NAO_CLASSIFICADA: Não classificada
+        * MICROEMPRESA_ME: Microempresa (ME)
+        * EMPRESA_PEQUENO_PORTE_EPP: Empresa de Pequeno Porte (EPP)
+        * EMPRESA_MEDIO_PORTE_EMP: Empresa de Médio Porte (EMP)
+        * EMPRESA_GRANDE_PORTE_EGP: Empresa de Grande Porte (EGP)
+        * MICROEMPREENDEDOR_MEI: Microempreendedor Individual (MEI)
+        * EIRELI: Empresa Individual de Responsabilidade Limitada (EIRELI)
+        * DEMAIS: Demais
+      enum:
+      - NAO_CLASSIFICADA
+      - MICROEMPRESA_ME
+      - EMPRESA_PEQUENO_PORTE_EPP
+      - EMPRESA_MEDIO_PORTE_EMP
+      - EMPRESA_GRANDE_PORTE_EGP
+      - MICROEMPREENDEDOR_MEI
+      - EIRELI
+      - DEMAIS
+    API-1_Enum_SimNao:
+      type: string
+      description: |
+        Descrição:
+        * NAO: Não
+        * SIM: Sim
+      enum:
+      - NAO
+      - SIM
+    API-1_Enum_SituacaoNotaFiscal:
+      type: string
+      description: |
+        Descrição:
+        * NORMAL: Normal
+        * CANCELADA: Cancelada
+        * SUBSTITUIDA: Substituída
+        * RASCUNHO: Rascunho
+        * AGUARDANDO_VALIDACAO_EMISSAO_AMBIENTE_NACIONAL: Aguardando validação da emissão no ambiente nacional
+        * AGUARDANDO_VALIDACAO_CANCELAMENTO_AMBIENTE_NACIONAL: Aguardando validação do cancelamento no ambiente nacional
+        * AGUARDANDO_VALIDACAO_SUBSTIUICAO_AMBIENTE_NACIONAL: Aguardando validação da substiuição no ambiente nacional
+        * EMISSAO_REJEITADA_PELO_AMBIENTE_NACIONAL: A emissão da NF foi rejeitada pelo ambiente nacional
+      enum:
+      - NORMAL
+      - CANCELADA
+      - SUBSTITUIDA
+      - RASCUNHO
+      - AGUARDANDO_VALIDACAO_EMISSAO_AMBIENTE_NACIONAL
+      - AGUARDANDO_VALIDACAO_CANCELAMENTO_AMBIENTE_NACIONAL
+      - AGUARDANDO_VALIDACAO_SUBSTIUICAO_AMBIENTE_NACIONAL
+      - EMISSAO_REJEITADA_PELO_AMBIENTE_NACIONAL
+    API-1_Enum_SituacaoTributaria:
+      type: string
+      description: |
+        Descrição:
+        * NAO_RETIDO: Não retido
+        * RETIDO_PELO_TOMADOR: Retido pelo Tomador
+        * SUBSTITUICAO_TRIBUTARIA: Substituição tributária
+        * RETIDO_PELO_INTERMEDIARIO: Retido pelo Intermediário
+      enum:
+      - NAO_RETIDO
+      - RETIDO_PELO_TOMADOR
+      - SUBSTITUICAO_TRIBUTARIA
+      - RETIDO_PELO_INTERMEDIARIO
+    API-1_Enum_TipoPagamento:
+      type: string
+      description: |
+        Descrição:
+        * A_VISTA: À vista
+        * APRESENTACAO: Apresentação
+        * A_PRAZO: À prazo
+        * CARTAO_DEBITO: Cartão de débito
+        * CARTAO_CREDITO: Cartão de crédito
+        * CHEQUE_PRE_DATADO: Cheque pré-datado
+        * CHEQUE_A_VISTA: Cheque à vista
+        * BOLETO_BANCARIO: Boleto bancário
+      enum:
+      - A_VISTA
+      - APRESENTACAO
+      - A_PRAZO
+      - CARTAO_DEBITO
+      - CARTAO_CREDITO
+      - CHEQUE_PRE_DATADO
+      - CHEQUE_A_VISTA
+      - BOLETO_BANCARIO
+    API-1_Enum_XmlStatus:
+      type: string
+      description: |
+        Descrição:
+        * NAO_PROCESSADO: Não processado
+        * PROCESSADO: Não assinada digitalmente
+        * ERRO: Último processamento com erro
+        * ASSINADO: Assinada digitalmente
+        * EM_PROCESSAMENTO: Em processamento
+        * EM_ASSINATURA: Em assinatura
+        * NAO_ASSINADO: Não assinada digitalmente
+      enum:
+      - NAO_PROCESSADO
+      - PROCESSADO
+      - ERRO
+      - ASSINADO
+      - EM_PROCESSAMENTO
+      - EM_ASSINATURA
+      - NAO_ASSINADO
+    API-1_NotasFiscaisIntegracao:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Identificador da nota fiscal
+          format: int32
+        nroNota:
+          type: integer
+          description: Número da nota
+          format: int32
+        nroVerificacao:
+          type: string
+          description: Número de verificação
+        dhEmissao:
+          type: string
+          description: Data e hora de emissão
+          format: date-time
+        dhFatoGerador:
+          type: string
+          description: Data e hora do fato gerador
+          format: date-time
+        dhCriacao:
+          type: string
+          description: Data e hora da criação do registro
+          format: date-time
+        dhAlteracao:
+          type: string
+          description: Data e hora da alteração do registro
+          format: date-time
+        situacao:
+          $ref: '#/components/schemas/API-1_Enum_SituacaoNotaFiscal'
+        naturezaOperacao:
+          $ref: '#/components/schemas/API-1_Enum_NaturezaOperacao'
+        situacaoTributaria:
+          $ref: '#/components/schemas/API-1_Enum_SituacaoTributaria'
+        vlTotalServicos:
+          type: number
+          description: Valor total dos serviços
+        vlTotalDescontosIncondicionados:
+          type: number
+          description: Valor total dos descontos incondicionados
+        vlTotalDescontosCondicionados:
+          type: number
+          description: Valor total dos descontos condicionados
+        vlTotalDeducoes:
+          type: number
+          description: Valor total das deduções
+        vlTotalBaseCalculo:
+          type: number
+          description: Valor total da base de cálculo
+        vlTotalIss:
+          type: number
+          description: Valor total do ISS
+        vlTotalLiquido:
+          type: number
+          description: Valor total líquido
+        servicoDescontadoPrefeitura:
+          $ref: '#/components/schemas/API-1_Enum_SimNao'
+        optanteSimples:
+          $ref: '#/components/schemas/API-1_Enum_SimNao'
+        outrasInformacoes:
+          type: string
+          description: Outras informações
+        dhFimManutencao:
+          type: string
+          description: Data e hora do fim da manutenção
+          format: date-time
+        municipioServico:
+          type: string
+          description: Município do serviço
+        ufServico:
+          type: string
+          description: UF do serviço
+        statusXml:
+          $ref: '#/components/schemas/API-1_Enum_XmlStatus'
+        nroNotaAnterior:
+          type: integer
+          description: Número da nota anterior
+          format: int32
+        isIssPago:
+          type: boolean
+          description: ISS pago
+        idCartaCorrecao:
+          type: integer
+          description: Identificador da carta de correção
+          format: int32
+        cartaCorrecao:
+          $ref: '#/components/schemas/API-1_NotasFiscaisIntegracaoCartaCorrecao'
+        cartaCorrecaoServicos:
+          $ref: '#/components/schemas/API-1_NotasFiscaisIntegracaoCartaCorrecaoServico'
+        cartaCorrecaoCondicoesPagamento:
+          $ref: '#/components/schemas/API-1_NotasFiscaisIntegracaoCartaCorrecaoCondicaoPagamento'
+        nroRps:
+          type: integer
+          description: Número do RPS
+          format: int32
+        serieRps:
+          type: string
+          description: Série do RPS
+        dhEmissaoRps:
+          type: string
+          description: Data e hora de emissão do RPS
+          format: date-time
+        dhCancelamento:
+          type: string
+          description: Data e hora do cancelamento
+          format: date-time
+        motivoCancelamento:
+          type: string
+          description: Motivo do cancelamento
+        createdByCancelamento:
+          type: string
+          description: Criador do cancelamento
+        updatedByCancelamento:
+          type: string
+          description: Atualizador do cancelamento
+        dhSubstituicao:
+          type: string
+          description: Data e hora da substituição
+          format: date-time
+        nroNotasSubstitutas:
+          type: integer
+          format: int32
+        motivoSubstituicao:
+          type: string
+          description: Motivo da substituição
+        nroNotasSubstituidas:
+          type: integer
+          format: int32
+        competencias:
+          $ref: '#/components/schemas/API-1_NotasFiscaisIntegracaoCompetencia'
+        dadosTributosFederais:
+          $ref: '#/components/schemas/API-1_NotasFiscaisIntegracaoTributosFederais'
+        dadosPrestador:
+          $ref: '#/components/schemas/API-1_NotasFiscaisIntegracaoPrestador'
+        dadosTomador:
+          $ref: '#/components/schemas/API-1_NotasFiscaisIntegracaoTomador'
+        dadosIntermediario:
+          $ref: '#/components/schemas/API-1_NotasFiscaisIntegracaoIntermediario'
+        dadosConstrucaoCivil:
+          $ref: '#/components/schemas/API-1_NotasFiscaisIntegracaoConstrucaoCivil'
+        notasFiscaisServicos:
+          $ref: '#/components/schemas/API-1_NotasFiscaisIntegracaoServico'
+        condicoesPagamento:
+          $ref: '#/components/schemas/API-1_NotasFiscaisIntegracaoCondicoesPagamento'
+        possuiCartaCorrecao:
+          $ref: '#/components/schemas/API-1_Enum_SimNao'
+        assinada:
+          $ref: '#/components/schemas/API-1_Enum_SimNao'
+        motivo:
+          type: string
+          description: Motivo
+        motivoEstorno:
+          type: string
+          description: Motivo estorno
+    API-1_NotasFiscaisIntegracaoCartaCorrecao:
+      type: object
+      properties:
+        tomadorBairro:
+          type: string
+    API-1_NotasFiscaisIntegracaoCartaCorrecaoCondicaoPagamento:
+      type: object
+      properties:
+        idNotasFiscaisServicos:
+          type: integer
+          description: Id das notas fiscais dos serviços
+          format: int32
+        vencimento:
+          type: string
+          description: Vencimento
+          format: date
+        valor:
+          type: number
+          description: Valor
+        tipo:
+          $ref: '#/components/schemas/API-1_Enum_TipoPagamento'
+    API-1_NotasFiscaisIntegracaoCartaCorrecaoServico:
+      type: object
+      properties:
+        idNotasFiscaisServicos:
+          type: integer
+          description: Id das notas fiscais dos serviços
+          format: int32
+        discriminacao:
+          type: string
+          description: Discriminação
+    API-1_NotasFiscaisIntegracaoCompetencia:
+      type: object
+      properties:
+        descricao:
+          type: string
+          description: Descrição
+        dtVcto:
+          type: string
+          description: Data vencimento
+          format: date
+        dtInicial:
+          type: string
+          description: Data inicial
+          format: date
+        dtFinal:
+          type: string
+          description: Data final
+          format: date
+    API-1_NotasFiscaisIntegracaoCondicoesPagamento:
+      type: object
+      properties:
+        parcela:
+          type: integer
+          description: Parcela
+          format: int32
+        vencimento:
+          type: string
+          description: Vencimento
+          format: date
+        valor:
+          type: number
+          description: Valor
+        tipo:
+          $ref: '#/components/schemas/API-1_Enum_TipoPagamento'
+    API-1_NotasFiscaisIntegracaoConstrucaoCivil:
+      type: object
+      properties:
+        nroArt:
+          type: string
+          description: Número art
+        nroObra:
+          type: string
+          description: Número obra
+    API-1_NotasFiscaisIntegracaoIntermediario:
+      type: object
+      properties:
+        inscricao:
+          type: string
+          description: Inscrição
+        nome:
+          type: string
+          description: Nome
+    API-1_NotasFiscaisIntegracaoPrestador:
+      type: object
+      properties:
+        inscricao:
+          type: string
+          description: Inscrição
+        nome:
+          type: string
+          description: Nome completo
+        nomeSocialFantasia:
+          type: string
+          description: Nome social ou fantasia
+        tipoPessoa:
+          $ref: '#/components/schemas/API-1_Enum_PessoasTipo'
+        inscricaoMunicipal:
+          type: string
+          description: Inscrição municipal
+        inscricaoEstadual:
+          type: string
+          description: Inscrição estadual
+        municipio:
+          type: string
+          description: Município
+        cep:
+          type: string
+          description: Código de endereçamento postal (CEP)
+        bairro:
+          type: string
+          description: Bairro do endereço
+        logradouro:
+          type: string
+          description: Logradouro do endereço
+        numero:
+          type: string
+          description: Número do endereço
+        complemento:
+          type: string
+          description: Complemento do endereço
+        email:
+          type: string
+          description: Endereço de e-mail
+        telefoneFixo:
+          type: string
+          description: Número de telefone fixo
+        celular:
+          type: string
+          description: Número de telefone celular
+        fax:
+          type: string
+          description: Número de fax
+    API-1_NotasFiscaisIntegracaoServico:
+      type: object
+      properties:
+        codigoListaServico:
+          type: string
+          description: Código da lista de serviços
+        descricaoListaServico:
+          type: string
+          description: Descrição da lista de serviços
+        codigoCnae:
+          type: string
+          description: Código CNAE (Classificação Nacional de Atividades Econômicas)
+        descricaoCnae:
+          type: string
+          description: Descrição CNAE (Classificação Nacional de Atividades Econômicas)
+        aliquota:
+          type: number
+          description: Alíquota
+        vlBaseCalculo:
+          type: number
+          description: Valor da base de cálculo
+        vlDeducao:
+          type: number
+          description: Valor da dedução aplicável
+        vlDescontoIncondicionado:
+          type: number
+          description: Valor do desconto incondicionado
+        municipioCodIbge:
+          type: integer
+          description: Código IBGE do município
+          format: int32
+        municipio:
+          type: string
+          description: Nome do município
+        discriminacao:
+          type: string
+          description: Discriminação
+        vlServico:
+          type: number
+          description: Valor do serviço
+        quantidade:
+          type: number
+          description: Quantidade
+        vlTotalServico:
+          type: number
+          description: Valor total do serviço
+        vlDescontoCondicionado:
+          type: number
+          description: Valor do desconto condicionado
+        vlIss:
+          type: number
+          description: Valor do ISS (Imposto sobre Serviços)
+        vlIssOutros:
+          type: number
+          description: Valor de ISS relativo a outras
+        codigoPaisBacen:
+          type: string
+          description: Código do país no sistema BACEN (Banco Central do Brasil)
+        aliquotaIbptFederal:
+          type: number
+          description: Alíquota IBPT federal (Instituto Brasileiro de Planejamento
+            Tributário)
+        aliquotaIbptEstadual:
+          type: number
+          description: Alíquota IBPT estadual
+        aliquotaIbptMunicipal:
+          type: number
+          description: Alíquota IBPT municipal
+        aliquotaIbpt:
+          type: number
+          description: Alíquota IBPT
+    API-1_NotasFiscaisIntegracaoTomador:
+      type: object
+      properties:
+        inscricao:
+          type: string
+          description: Inscrição
+        nome:
+          type: string
+          description: Nome completo
+        nomeSocialFantasia:
+          type: string
+          description: Nome social ou fantasia
+        tipoPessoa:
+          $ref: '#/components/schemas/API-1_Enum_PessoasTipo'
+        inscricaoMunicipal:
+          type: string
+          description: Inscrição municipal
+        inscricaoEstadual:
+          type: string
+          description: Inscrição estadual
+        municipio:
+          type: string
+          description: Município onde o tomador está localizado
+        municipioCodigo:
+          type: integer
+          description: Código do município onde o tomador está localizado
+          format: int32
+        cep:
+          type: string
+          description: Código de endereçamento postal (CEP)
+        bairro:
+          type: string
+          description: Bairro do endereço
+        logradouro:
+          type: string
+          description: Logradouro do endereço
+        numero:
+          type: string
+          description: Número do endereço
+        complemento:
+          type: string
+          description: Complemento do endereço (se houver)
+        email:
+          type: string
+          description: Endereço de e-mail
+        telefoneFixo:
+          type: string
+          description: Número de telefone fixo
+        celular:
+          type: string
+          description: Número de telefone celular
+        site:
+          type: string
+          description: Site
+        optanteSimples:
+          $ref: '#/components/schemas/API-1_Enum_SimNao'
+        porteEmpresa:
+          $ref: '#/components/schemas/API-1_Enum_PorteEmpresa'
+    API-1_NotasFiscaisIntegracaoTributosFederais:
+      type: object
+      properties:
+        vlPis:
+          type: number
+          description: Valor PIS
+        vlCofins:
+          type: number
+          description: Valor Confins
+        vlInss:
+          type: number
+          description: Valor INSS
+        vlIr:
+          type: number
+          description: Valor IR
+        vlCsll:
+          type: number
+          description: Valor CSLL
+        vlOutrasRetencoes:
+          type: number
+          description: Valor outras retenções
+        vlAliquotaPis:
+          type: number
+          description: Valor alíquota PIS
+        vlAliquotaCofins:
+          type: number
+          description: Valor alíquota COFINS
+        vlAliquotaInss:
+          type: number
+          description: Valor alíquota INSS
+        vlAliquotaIr:
+          type: number
+          description: Valor alíquota IR
+        vlAliquotaCsll:
+          type: number
+          description: Valor alíquota CSLL
+        vlAliquotaOutras:
+          type: number
+          description: Valor alíquota outras
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    UserAccessAuth:
+      type: apiKey
+      name: User-Access
+      in: header

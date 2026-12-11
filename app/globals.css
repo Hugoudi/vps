@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@config "../tailwind.config.ts";
+
+/* ─── Hide Tawk.to "Powered by" branding ─────────────────────────────────── */
+.tawk-branding,
+.tawk-powering,
+.tawk-powered-by,
+iframe[src*="tawk.to"][name*="branding"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ─── LiciteAgora Design System ──────────────────────────────────────────── */
+:root {
+  /* Core */
+  --background: #f8f9fb;
+  --foreground: #495057;
+  --border:     #e2e8f0;
+  --card:       #ffffff;
+  --muted:      #f8f9fb;
+  --ring:       #1c3572;
+
+  /* Surfaces */
+  --app-surface:       #ffffff;
+  --app-surface-muted: #f8f9fb;
+  --app-border:        #e2e8f0;
+
+  /* Text */
+  --app-text:         #495057;
+  --app-text-heading: #343a40;
+  --app-text-muted:   #74788d;
+
+  /* Brand — LiciteAgora */
+  --app-primary:       #1c3572;
+  --app-primary-hover: #15296a;
+  --app-primary-light: #e8edf8;
+  --app-accent:        #f07a0a;
+  --app-accent-hover:  #d96d09;
+  --app-accent-light:  #fff0e0;
+
+  /* Semantic */
+  --app-success:       #34c38f;
+  --app-success-light: #d7f5eb;
+  --app-warning:       #f1b44c;
+  --app-warning-light: #fef6e6;
+  --app-danger:        #f46a6a;
+  --app-danger-light:  #fde8e8;
+  --app-info:          #50a5f1;
+  --app-info-light:    #e3f0fd;
+
+  /* Sidebar — navy escuro */
+  --sidebar-bg:            #1c3572;
+  --sidebar-border:        rgba(255,255,255,0.08);
+  --sidebar-text:          #a8bcdf;
+  --sidebar-text-active:   #ffffff;
+  --sidebar-icon:          #7a9cc8;
+  --sidebar-active-bg:     rgba(255,255,255,0.10);
+  --sidebar-section-label: #5a7ab0;
+  --sidebar-width:         240px;
+
+  /* Components */
+  --card-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  --card-radius: 6px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
+
+html { font-size: 14px; }
+
+body {
+  background: var(--background);
+  color: var(--app-text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 { color: var(--app-text-heading); font-weight: 600; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #ced4da; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #adb5bd; }
+
+/* Animation */
+.animate-fade-up {
+  animation: fade-up 300ms ease-out both;
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

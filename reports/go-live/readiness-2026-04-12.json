@@ -1,0 +1,60 @@
+{
+  "summary": {
+    "total": 10,
+    "ok": 10,
+    "failed": 0,
+    "timestamp": "2026-04-12T06:46:05.864Z"
+  },
+  "checks": [
+    {
+      "name": "ENV DATABASE_URL",
+      "ok": true,
+      "details": "presente"
+    },
+    {
+      "name": "ENV CRON_SECRET",
+      "ok": true,
+      "details": "presente"
+    },
+    {
+      "name": "ENV SCRAPER_WORKER_URL",
+      "ok": true,
+      "details": "presente"
+    },
+    {
+      "name": "ENV SCRAPER_WORKER_SECRET",
+      "ok": true,
+      "details": "presente"
+    },
+    {
+      "name": "ENV NEXT_PUBLIC_APP_URL",
+      "ok": true,
+      "details": "presente"
+    },
+    {
+      "name": "App health",
+      "ok": true,
+      "details": "respondeu"
+    },
+    {
+      "name": "Worker health",
+      "ok": true,
+      "details": "respondeu"
+    },
+    {
+      "name": "Portais ativos",
+      "ok": true,
+      "details": "ativos=15"
+    },
+    {
+      "name": "Keywords ativas",
+      "ok": true,
+      "details": "ativas=5"
+    },
+    {
+      "name": "Scans em 24h",
+      "ok": true,
+      "details": "com_sucesso_24h=15"
+    }
+  ]
+}

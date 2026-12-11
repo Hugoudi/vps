@@ -1,0 +1,114 @@
+{
+  "regions": [
+    "gru1"
+  ],
+  "functions": {
+    "app/api/auth/signup/route.ts": {
+      "maxDuration": 120
+    },
+    "app/api/cron/pncp-sync/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/pncp-scan/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/pncp-contratos-cache/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/atas-sync/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/licitantes/prospeccao-pncp/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/licitantes/prospeccao-pncp/sync/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/licitantes/prospeccao-pncp/emails-enviados/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/populate-contract-cache/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/pncp-backfill-historico/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/pncp-enrich-backlog/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/pncp-classify-backfill/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/enrich-contratos/route.ts": {
+      "maxDuration": 120
+    },
+    "app/api/cron/pncp-health/route.ts": {
+      "maxDuration": 30
+    },
+    "app/api/cron/status-backfill/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/cron/portais-scan/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/catalog-scan/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/pca-scan/route.ts": {
+      "maxDuration": 300
+    },
+
+    "app/api/cron/ata-alerts/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/cron/contract-alerts/route.ts": {
+      "maxDuration": 120
+    },
+    "app/api/cron/certidao-alerts/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/cron/outreach-followup/route.ts": {
+      "maxDuration": 120
+    },
+    "app/api/cron/prospeccao-diaria/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/checkout-recovery/route.ts": {
+      "maxDuration": 120
+    },
+    "app/api/cron/trial-lifecycle/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/slo-portais/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/cron/cleanup-audit-logs/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/cron/cleanup-files/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/cron/trial-expire/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/competitors/winners/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/bid-monitor-poll/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/monitors/relay/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/bid-monitors/[id]/messages/route.ts": {
+      "maxDuration": 30
+    },
+    "app/api/cron/pncp-precache/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/wa-journey/route.ts": {
+      "maxDuration": 120
+    }
+  },
+  "crons": []
+}

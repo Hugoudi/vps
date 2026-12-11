@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tech Spy - Reverse Engineering</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      width: 500px;
+      height: 600px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    .header {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h1 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .header .status {
+      font-size: 12px;
+      background: rgba(255,255,255,0.2);
+      padding: 4px 8px;
+      border-radius: 12px;
+    }
+    .tabs {
+      display: flex;
+      background: #1e293b;
+      padding: 8px;
+      gap: 4px;
+    }
+    .tab {
+      flex: 1;
+      padding: 8px;
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .tab.active {
+      background: #3b82f6;
+      color: white;
+    }
+    .content {
+      height: calc(100% - 120px);
+      overflow-y: auto;
+      padding: 12px;
+    }
+    .event-item {
+      background: #1e293b;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      border-left: 3px solid #3b82f6;
+    }
+    .event-item.websocket { border-left-color: #10b981; }
+    .event-item.dom_event { border-left-color: #f59e0b; }
+    .event-item.fetch { border-left-color: #8b5cf6; }
+    .event-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      color: #94a3b8;
+      font-size: 11px;
+    }
+    .event-type {
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .event-details {
+      background: #0f172a;
+      padding: 8px;
+      border-radius: 4px;
+      margin-top: 6px;
+      font-family: monospace;
+      font-size: 11px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #1e293b;
+      padding: 12px;
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+    }
+    .btn-secondary {
+      background: #475569;
+      color: white;
+    }
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .filter-bar input {
+      flex: 1;
+      padding: 8px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      color: white;
+      font-size: 12px;
+    }
+    .filter-bar select {
+      padding: 8px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      color: white;
+      font-size: 12px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: #1e293b;
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #3b82f6;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🕵️ Tech Spy</h1>
+    <div class="status" id="status">Aguardando...</div>
+  </div>
+  
+  <div class="tabs">
+    <button class="tab active" data-tab="network">🌐 Network</button>
+    <button class="tab" data-tab="websocket">📡 WebSocket</button>
+    <button class="tab" data-tab="dom">🎯 DOM</button>
+  </div>
+  
+  <div class="content">
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-network">0</div>
+        <div class="stat-label">Requests</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-ws">0</div>
+        <div class="stat-label">WebSocket</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-dom">0</div>
+        <div class="stat-label">DOM Events</div>
+      </div>
+    </div>
+    
+    <div class="filter-bar">
+      <input type="text" id="filter-input" placeholder="Filtrar por URL, tipo...">
+      <select id="filter-type">
+        <option value="all">Todos</option>
+        <option value="websocket">WebSocket</option>
+        <option value="dom_event">DOM</option>
+        <option value="fetch">Fetch</option>
+      </select>
+    </div>
+    
+    <div id="events-container"></div>
+  </div>
+  
+  <div class="footer">
+    <button class="btn btn-secondary" id="btn-refresh">🔄 Atualizar</button>
+    <button class="btn btn-primary" id="btn-export">📥 Exportar JSON</button>
+    <button class="btn btn-danger" id="btn-clear">🗑️ Limpar</button>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

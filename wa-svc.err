@@ -1,0 +1,7 @@
+drenar: 
+Invalid `prisma.whatsJourneyMessage.findMany()` invocation:
+
+
+Can't reach database server at `ep-noisy-hat-am9lf1pp-pooler.c-5.us-east-1.aws.neon.tech:5432`
+
+Please make sure your database server is running at `ep-noisy-hat-am9lf1pp-pooler.c-5.us-east-1.aws.neon.tech:5432`.

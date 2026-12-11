@@ -1,0 +1,40 @@
+# Dependências e build
+node_modules
+.next
+
+# Git
+.git
+.gitignore
+
+# Dados locais (montados como volumes no container)
+uploads
+backup
+*.dump
+*.sql
+
+# Logs
+*.log
+parse.log
+
+# Env files (passados via docker-compose / secrets)
+.env
+.env.local
+.env.development
+.env.production
+
+# Dev tools
+.eslintcache
+.turbo
+coverage
+tests/__snapshots__
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Pagina estática (marketing)
+Pagina/
+
+# Scripts de migração avulsos
+scripts/
+reports/

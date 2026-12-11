@@ -1,0 +1,45 @@
+{
+  "name": "LiciteAgora",
+  "short_name": "LiciteAgora",
+  "description": "Gestão Completa de Licitações Públicas",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1c3572",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/logo_oficial.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo_oficial.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "productivity"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Monitor de Pregão",
+      "url": "/monitor",
+      "description": "Acompanhe sessões de pregão em tempo real"
+    },
+    {
+      "name": "Scanner PNCP",
+      "url": "/alerts",
+      "description": "Novas licitações encontradas hoje"
+    },
+    {
+      "name": "ATAs",
+      "url": "/atas",
+      "description": "Controle de ATAs de Registro de Preços"
+    }
+  ]
+}

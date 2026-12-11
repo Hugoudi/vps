@@ -1,0 +1,244 @@
+{
+  "generatedAt": "2026-04-12T06:16:34.011Z",
+  "day": "2026-04-12",
+  "totals": {
+    "totalPortais": 15,
+    "ativos": 15,
+    "comErro": 0,
+    "alertas24h": 0,
+    "alertasTotal": 0,
+    "escaneadosHoje": 15
+  },
+  "perPlatform": {
+    "BLL": {
+      "total": 1,
+      "ativos": 1,
+      "comErro": 0,
+      "alertas24h": 0,
+      "alertasTotal": 0
+    },
+    "LICITANET": {
+      "total": 1,
+      "ativos": 1,
+      "comErro": 0,
+      "alertas24h": 0,
+      "alertasTotal": 0
+    },
+    "BETHA": {
+      "total": 7,
+      "ativos": 7,
+      "comErro": 0,
+      "alertas24h": 0,
+      "alertasTotal": 0
+    },
+    "BBMNET": {
+      "total": 1,
+      "ativos": 1,
+      "comErro": 0,
+      "alertas24h": 0,
+      "alertasTotal": 0
+    },
+    "COMPRASNET_SP": {
+      "total": 1,
+      "ativos": 1,
+      "comErro": 0,
+      "alertas24h": 0,
+      "alertasTotal": 0
+    },
+    "TCE_PR": {
+      "total": 1,
+      "ativos": 1,
+      "comErro": 0,
+      "alertas24h": 0,
+      "alertasTotal": 0
+    },
+    "TCE_RS": {
+      "total": 1,
+      "ativos": 1,
+      "comErro": 0,
+      "alertas24h": 0,
+      "alertasTotal": 0
+    },
+    "PORTAL_COMPRAS": {
+      "total": 1,
+      "ativos": 1,
+      "comErro": 0,
+      "alertas24h": 0,
+      "alertasTotal": 0
+    },
+    "OUTROS": {
+      "total": 1,
+      "ativos": 1,
+      "comErro": 0,
+      "alertas24h": 0,
+      "alertasTotal": 0
+    }
+  },
+  "portais": [
+    {
+      "id": "cmnvcpria0000v98c1b3ajeav",
+      "plataforma": "BLL",
+      "nome": "BLL Compras – Portal Nacional",
+      "isActive": true,
+      "lastScrapedAt": "2026-04-12T06:14:43.762Z",
+      "lastError": null,
+      "_count": {
+        "alertas": 0
+      }
+    },
+    {
+      "id": "cmnvcprka0001v98ccjn80fq1",
+      "plataforma": "LICITANET",
+      "nome": "Licitanet – Portal Nacional",
+      "isActive": true,
+      "lastScrapedAt": "2026-04-12T06:14:43.792Z",
+      "lastError": null,
+      "_count": {
+        "alertas": 0
+      }
+    },
+    {
+      "id": "cmnvcprl80002v98c1fzexnc6",
+      "plataforma": "BETHA",
+      "nome": "Betha e-Compras – Blumenau/SC",
+      "isActive": true,
+      "lastScrapedAt": "2026-04-12T06:14:43.814Z",
+      "lastError": null,
+      "_count": {
+        "alertas": 0
+      }
+    },
+    {
+      "id": "cmnvcprqf0007v98cd6fd53ld",
+      "plataforma": "BETHA",
+      "nome": "Betha e-Compras – Caxias do Sul/RS",
+      "isActive": true,
+      "lastScrapedAt": "2026-04-12T06:14:43.922Z",
+      "lastError": null,
+      "_count": {
+        "alertas": 0
+      }
+    },
+    {
+      "id": "cmnvcproe0005v98ce9gff2s3",
+      "plataforma": "BETHA",
+      "nome": "Betha e-Compras – Curitiba/PR",
+      "isActive": true,
+      "lastScrapedAt": "2026-04-12T06:14:43.878Z",
+      "lastError": null,
+      "_count": {
+        "alertas": 0
+      }
+    },
+    {
+      "id": "cmnvcprnd0004v98ceejlvnhz",
+      "plataforma": "BETHA",
+      "nome": "Betha e-Compras – Florianópolis/SC",
+      "isActive": true,
+      "lastScrapedAt": "2026-04-12T06:14:43.857Z",
+      "lastError": null,
+      "_count": {
+        "alertas": 0
+      }
+    },
+    {
+      "id": "cmnvcprmb0003v98c9lgzjyv8",
+      "plataforma": "BETHA",
+      "nome": "Betha e-Compras – Joinville/SC",
+      "isActive": true,
+      "lastScrapedAt": "2026-04-12T06:14:43.836Z",
+      "lastError": null,
+      "_count": {
+        "alertas": 0
+      }
+    },
+    {
+      "id": "cmnvcprpe0006v98cxgkcy4jp",
+      "plataforma": "BETHA",
+      "nome": "Betha e-Compras – Londrina/PR",
+      "isActive": true,
+      "lastScrapedAt": "2026-04-12T06:14:43.899Z",
+      "lastError": null,
+      "_count": {
+        "alertas": 0
+      }
+    },
+    {
+      "id": "cmnvcprrf0008v98clux3i2df",
+      "plataforma": "BETHA",
+      "nome": "Betha e-Compras – Uberlândia/MG",
+      "isActive": true,
+      "lastScrapedAt": "2026-04-12T06:14:43.945Z",
+      "lastError": null,
+      "_count": {
+        "alertas": 0
+      }
+    },
+    {
+      "id": "cmnvd28zt0000v93s2d9e000h",
+      "plataforma": "BBMNET",
+      "nome": "BBMNET – Portal Nacional",
+      "isActive": true,
+      "lastScrapedAt": "2026-04-12T06:14:43.976Z",
+      "lastError": null,
+      "_count": {
+        "alertas": 0
+      }
+    },
+    {
+      "id": "cmnvd28zz0001v93sp7xp34qu",
+      "plataforma": "COMPRASNET_SP",
+      "nome": "BEC-SP – Bolsa Eletrônica de Compras",
+      "isActive": true,
+      "lastScrapedAt": "2026-04-12T06:14:43.990Z",
+      "lastError": null,
+      "_count": {
+        "alertas": 0
+      }
+    },
+    {
+      "id": "cmnvd29030002v93sh5laieye",
+      "plataforma": "TCE_PR",
+      "nome": "TCE-PR – Portal de Licitações Municipais",
+      "isActive": true,
+      "lastScrapedAt": "2026-04-12T06:14:44.004Z",
+      "lastError": null,
+      "_count": {
+        "alertas": 0
+      }
+    },
+    {
+      "id": "cmnvd29090003v93sb9c5p2o1",
+      "plataforma": "TCE_RS",
+      "nome": "TCE-RS – LicitaCon Cidadão",
+      "isActive": true,
+      "lastScrapedAt": "2026-04-12T06:14:44.022Z",
+      "lastError": null,
+      "_count": {
+        "alertas": 0
+      }
+    },
+    {
+      "id": "cmnvd290d0004v93sy1jxy9b4",
+      "plataforma": "PORTAL_COMPRAS",
+      "nome": "Portal de Compras Públicas – Nacional",
+      "isActive": true,
+      "lastScrapedAt": "2026-04-12T06:14:44.035Z",
+      "lastError": null,
+      "_count": {
+        "alertas": 0
+      }
+    },
+    {
+      "id": "cmnvd290h0005v93s7sku0yhz",
+      "plataforma": "OUTROS",
+      "nome": "Licitações-e BB – Referência",
+      "isActive": true,
+      "lastScrapedAt": "2026-04-12T06:14:44.049Z",
+      "lastError": null,
+      "_count": {
+        "alertas": 0
+      }
+    }
+  ]
+}

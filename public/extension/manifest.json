@@ -1,0 +1,118 @@
+{
+  "manifest_version": 3,
+  "name": "LiciteAgora Monitor",
+  "version": "1.1.0",
+  "description": "Monitora sessões de pregão eletrônico em tempo real. Envia o chat completo para o LiciteAgora — alertas e push no celular.",
+
+  "icons": {
+    "16":  "icon16.png",
+    "32":  "icon32.png",
+    "48":  "icon48.png",
+    "128": "icon128.png"
+  },
+
+  "permissions": ["storage", "notifications", "tabs", "scripting"],
+
+  "host_permissions": [
+    "https://portal.licitanet.com.br/*",
+    "https://licitanet.com.br/*",
+    "https://www.licitanet.com.br/*",
+    "https://licitar.digital/*",
+    "https://www.licitar.digital/*",
+    "https://cnetmobile.estaleiro.serpro.gov.br/*",
+    "https://comprasnet.gov.br/*",
+    "https://www.comprasnet.gov.br/*",
+    "https://bllcompras.com/*",
+    "https://www.bllcompras.com/*",
+    "https://app2.licitardigital.com.br/*",
+    "https://app.licitardigital.com.br/*",
+    "https://bec.sp.gov.br/*",
+    "https://www.bec.sp.gov.br/*",
+    "https://comprasrs.com.br/*",
+    "https://www.comprasrs.com.br/*",
+    "https://comprasrs.rs.gov.br/*",
+    "https://www.comprasrs.rs.gov.br/*",
+    "https://compras.rs.gov.br/*",
+    "https://www.compras.rs.gov.br/*",
+    "https://compras.dados.gov.br/*",
+    "https://licitacoes-e.com.br/*",
+    "https://www.licitacoes-e.com.br/*",
+    "https://bnc.org.br/*",
+    "https://www.bnc.org.br/*",
+    "https://www1.compras.mg.gov.br/*",
+    "https://e-licitacao.prefeitura.sp.gov.br/*",
+    "https://licitacoescidades.caixa.gov.br/*",
+    "https://celepar7.pr.gov.br/*",
+    "https://cidadao.ba.gov.br/*",
+    "https://fornecedores.neoenergia.com/*",
+    "https://compras.publicadigital.com.br/*",
+    "https://liciteagora.vercel.app/*",
+    "https://liciteagora.com.br/*",
+    "https://*.liciteagora.com.br/*",
+    "http://localhost/*",
+    "https://localhost/*",
+    "http://127.0.0.1/*",
+    "https://127.0.0.1/*"
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "content_scripts": [
+    {
+      "matches": [
+        "https://portal.licitanet.com.br/*",
+        "https://licitanet.com.br/*",
+        "https://www.licitanet.com.br/*",
+        "https://licitar.digital/*",
+        "https://www.licitar.digital/*",
+        "https://cnetmobile.estaleiro.serpro.gov.br/*",
+        "https://comprasnet.gov.br/*",
+        "https://www.comprasnet.gov.br/*",
+        "https://bllcompras.com/*",
+        "https://www.bllcompras.com/*",
+        "https://app2.licitardigital.com.br/*",
+        "https://app.licitardigital.com.br/*",
+        "https://bec.sp.gov.br/*",
+        "https://www.bec.sp.gov.br/*",
+        "https://comprasrs.com.br/*",
+        "https://www.comprasrs.com.br/*",
+        "https://comprasrs.rs.gov.br/*",
+        "https://www.comprasrs.rs.gov.br/*",
+        "https://compras.rs.gov.br/*",
+        "https://www.compras.rs.gov.br/*",
+        "https://compras.dados.gov.br/*",
+        "https://licitacoes-e.com.br/*",
+        "https://www.licitacoes-e.com.br/*",
+        "https://bnc.org.br/*",
+        "https://www.bnc.org.br/*",
+        "https://www1.compras.mg.gov.br/*",
+        "https://e-licitacao.prefeitura.sp.gov.br/*",
+        "https://licitacoescidades.caixa.gov.br/*",
+        "https://celepar7.pr.gov.br/*",
+        "https://cidadao.ba.gov.br/*",
+        "https://fornecedores.neoenergia.com/*",
+        "https://compras.publicadigital.com.br/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "LiciteAgora Monitor",
+    "default_icon": {
+      "16":  "icon16.png",
+      "32":  "icon32.png",
+      "48":  "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}

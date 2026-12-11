@@ -1,0 +1,1959 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AiUsageLog {
+  id               String        @id @default(cuid())
+  createdAt        DateTime      @default(now())
+  organizationId   String?
+  userId           String?
+  action           String
+  model            String
+  promptTokens     Int           @default(0)
+  completionTokens Int           @default(0)
+  totalTokens      Int           @default(0)
+  organization     Organization? @relation(fields: [organizationId], references: [id])
+  user             User?         @relation(fields: [userId], references: [id])
+
+  @@index([createdAt(sort: Desc)])
+  @@index([organizationId, createdAt(sort: Desc)])
+}
+
+model AppSettings {
+  id             String        @id @default(cuid())
+  key            String
+  value          String
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime @default(now())
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+
+  @@unique([key, organizationId])
+  @@index([organizationId])
+}
+
+model Ata {
+  id            String       @id @default(cuid())
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime @default(now())
+  status        AtaStatus    @default(ATIVA)
+  proposalId    String
+  dataInicio    DateTime
+  dataFim       DateTime
+  diasAviso     Int[]        @default([60, 30, 15, 7])
+  dataRegistro  DateTime?
+  numero        String?
+  departamento  String?
+  observacao    String?
+  secretaria    String?
+  pncpCompraKey String?      @db.VarChar(255)
+  pncpControle  String?      @db.VarChar(255)
+  pncpSyncedAt  DateTime?
+  proposal      Proposal     @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  ataAdesao     AtaAdesao[]
+  ataAlert      AtaAlert[]
+  ataItem       AtaItem[]
+  commitment    Commitment[]
+
+  @@index([dataFim])
+  @@index([proposalId])
+  @@index([status])
+}
+
+model AtaAdesao {
+  id                String          @id @default(cuid())
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime @default(now())
+  ataId             String
+  status            AdesaoStatus    @default(PENDENTE)
+  orgaoAderente     String
+  cnpjAderente      String?
+  municipio         String?
+  uf                String?
+  responsavel       String?
+  telefone          String?
+  email             String?
+  dataSolicitacao   DateTime        @default(now())
+  dataAceite        DateTime?
+  dataEncerramento  DateTime?
+  numeroAutorizacao String?
+  observacao        String?
+  ata               Ata             @relation(fields: [ataId], references: [id], onDelete: Cascade)
+  ataAdesaoItem     AtaAdesaoItem[]
+
+  @@index([ataId])
+  @@index([status])
+}
+
+model AtaAdesaoItem {
+  id                   String    @id @default(cuid())
+  adesaoId             String
+  ataItemId            String
+  quantidadeSolicitada Float
+  quantidadeAutorizada Float     @default(0)
+  valorUnitario        Float     @default(0)
+  ataAdesao            AtaAdesao @relation(fields: [adesaoId], references: [id], onDelete: Cascade)
+  ataItem              AtaItem   @relation(fields: [ataItemId], references: [id])
+
+  @@index([adesaoId])
+}
+
+model AtaAlert {
+  id            String    @id @default(cuid())
+  ataId         String
+  createdAt     DateTime  @default(now())
+  type          AlertType
+  daysRemaining Int?
+  ata           Ata       @relation(fields: [ataId], references: [id], onDelete: Cascade)
+
+  @@unique([ataId, type, daysRemaining])
+}
+
+model AtaItem {
+  id                   String           @id @default(cuid())
+  ataId                String
+  bidItemId            String
+  quantidadeContratada Float
+  quantidadeEmpenhada  Float            @default(0)
+  quantidadeEntregue   Float            @default(0)
+  valorUnitario        Float            @default(0)
+  marca                String?
+  modelo               String?
+  ataAdesaoItem        AtaAdesaoItem[]
+  ata                  Ata              @relation(fields: [ataId], references: [id], onDelete: Cascade)
+  bidItem              BidItem          @relation(fields: [bidItemId], references: [id])
+  commitmentItem       CommitmentItem[]
+}
+
+model AuditLog {
+  id             String        @id @default(cuid())
+  createdAt      DateTime      @default(now())
+  userId         String?
+  action         LogAction
+  entityType     String
+  entityId       String
+  description    String?
+  oldValues      Json?
+  newValues      Json?
+  ipAddress      String?
+  userAgent      String?
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  user           User?         @relation(fields: [userId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([userId])
+}
+
+model Bid {
+  id               String        @id @default(cuid())
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime @default(now())
+  orgao            String
+  numeroProcesso   String?
+  numeroEdital     String?
+  ano              Int?
+  title            String?
+  description      String?
+  openDate         DateTime?
+  closeDate        DateTime?
+  companyId        String?
+  licitacaoId      String        @unique
+  organizationId   String?
+  nomeVencedor     String?
+  descontoMedio    Float?
+  bidStatus        BidStatus?
+  pncpCompraKey    String?       @db.VarChar(255)
+  pncpControle     String?       @db.VarChar(255)
+  cnpjVencedor     String?       @db.VarChar(18)
+  valorHomologado  Float?
+  dataHomologacao  DateTime?
+  srp              Boolean?
+  itensHomologJson Json?
+  pncpSyncedAt     DateTime?
+  company          Company?      @relation(fields: [companyId], references: [id])
+  licitacoes       Licitacoes    @relation(fields: [licitacaoId], references: [id], onDelete: Cascade)
+  organization     Organization? @relation(fields: [organizationId], references: [id])
+  bidItem          BidItem[]
+  proposal         Proposal[]
+
+  @@unique([organizationId, orgao, numeroEdital, ano])
+  @@unique([organizationId, orgao, numeroProcesso])
+  @@index([organizationId, bidStatus])
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([organizationId])
+}
+
+model BidItem {
+  id             String         @id @default(cuid())
+  bidId          String
+  description    String
+  quantity       Float
+  unit           String?
+  referencePrice Float?
+  ataItem        AtaItem[]
+  bid            Bid            @relation(fields: [bidId], references: [id], onDelete: Cascade)
+  proposalItem   ProposalItem[]
+}
+
+model BidMonitor {
+  id              String            @id @default(cuid())
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime @default(now())
+  organizationId  String
+  label           String
+  platform        MonitorPlatform
+  sessionUrl      String
+  sessionId       String?
+  alertKeywords   String[]          @default([])
+  isActive        Boolean           @default(true)
+  intervalSeconds Int               @default(60)
+  lastPolledAt    DateTime?
+  lastHash        String?
+  lastStatus      MonitorStatus     @default(UNKNOWN)
+  lastMessageAt   DateTime?
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  bidMonitorEvent BidMonitorEvent[]
+  messages        BidMonitorMessage[]
+
+  @@index([lastPolledAt])
+  @@index([organizationId])
+  @@index([organizationId, isActive])
+}
+
+/// Uma linha por mensagem do chat do pregão — alimenta a visão de chat no mobile.
+/// externalId garante deduplicação por monitor (hash estável do conteúdo).
+model BidMonitorMessage {
+  id         String     @id @default(cuid())
+  createdAt  DateTime   @default(now())
+  monitorId  String
+  externalId String
+  sender     String     @default("")
+  text       String
+  sentAt     DateTime?
+  monitor    BidMonitor @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@unique([monitorId, externalId])
+  @@index([monitorId, createdAt(sort: Desc)])
+}
+
+model BidMonitorEvent {
+  id         String           @id @default(cuid())
+  createdAt  DateTime         @default(now())
+  monitorId  String
+  eventType  MonitorEventType
+  messages   Json?
+  keywords   String[]         @default([])
+  rawHtml    String?
+  bidMonitor BidMonitor       @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@index([monitorId, createdAt(sort: Desc)])
+  @@index([monitorId])
+}
+
+model BlogPost {
+  id              String       @id @default(cuid())
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime @default(now())
+  publishedAt     DateTime?
+  slug            String       @unique
+  title           String
+  excerpt         String?
+  content         String
+  coverImage      String?
+  category        BlogCategory @default(NOTICIA)
+  tags            String[]     @default([])
+  authorId        String?
+  status          BlogStatus   @default(DRAFT)
+  metaTitle       String?
+  metaDescription String?
+  viewCount       Int          @default(0)
+  user            User?        @relation(fields: [authorId], references: [id])
+
+  @@index([category, publishedAt(sort: Desc)])
+  @@index([slug])
+  @@index([status, publishedAt(sort: Desc)])
+}
+
+model Certidao {
+  id             String          @id @default(cuid())
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime @default(now())
+  organizationId String
+  tipo           String
+  orgaoEmissor   String
+  numero         String?
+  dataEmissao    DateTime?
+  dataVencimento DateTime
+  diasAviso      Int[]           @default([30, 15, 7, 3])
+  observacao     String?
+  arquivoPath    String?
+  arquivoNome    String?
+  status         CertidaoStatus  @default(VALIDA)
+  organization   Organization    @relation(fields: [organizationId], references: [id])
+  certidaoAlert  CertidaoAlert[]
+
+  @@index([organizationId, dataVencimento])
+  @@index([organizationId])
+  @@index([organizationId, status])
+}
+
+model CertidaoAlert {
+  id            String    @id @default(cuid())
+  certidaoId    String
+  createdAt     DateTime  @default(now())
+  daysRemaining Int?
+  sentAt        DateTime?
+  certidao      Certidao  @relation(fields: [certidaoId], references: [id], onDelete: Cascade)
+
+  @@unique([certidaoId, daysRemaining])
+  @@index([certidaoId])
+}
+
+model Commitment {
+  id                     String           @id @default(cuid())
+  ataId                  String
+  createdAt              DateTime         @default(now())
+  numero                 String?
+  data                   DateTime?
+  obs                    String?
+  dataColeta             DateTime?
+  dataEntrega            DateTime?
+  responsavelRecebimento String?
+  transporte             String?
+  status                 String           @default("pendente")
+  pncpControle           String?          @db.VarChar(255)
+  ata                    Ata              @relation(fields: [ataId], references: [id], onDelete: Cascade)
+  commitmentItem         CommitmentItem[]
+}
+
+model CommitmentDelivery {
+  id               String         @id @default(cuid())
+  commitmentItemId String
+  data             DateTime
+  quantity         Float
+  invoiceNumber    String?
+  commitmentItem   CommitmentItem @relation(fields: [commitmentItemId], references: [id], onDelete: Cascade)
+}
+
+model CommitmentItem {
+  id                 String               @id @default(cuid())
+  commitmentId       String
+  ataItemId          String
+  quantity           Float
+  valorTotal         Float                @default(0)
+  valorUnitario      Float                @default(0)
+  commitmentDelivery CommitmentDelivery[]
+  ataItem            AtaItem              @relation(fields: [ataItemId], references: [id], onDelete: Cascade)
+  commitment         Commitment           @relation(fields: [commitmentId], references: [id], onDelete: Cascade)
+}
+
+model Company {
+  id                         String        @id @default(cuid())
+  createdAt                  DateTime      @default(now())
+  updatedAt                  DateTime @default(now())
+  name                       String
+  cnpj                       String?
+  endereco                   String?
+  numero                     String?
+  bairro                     String?
+  cidade                     String?
+  cep                        String?
+  isActive                   Boolean       @default(true)
+  agencia                    String?
+  banco                      String?
+  conta                      String?
+  email                      String?
+  ie                         String?
+  organizationId             String?
+  pix                        String?
+  representanteCargo         String?
+  representanteCpf           String?
+  representanteEndereco      String?
+  representanteEstadoCivil   String?
+  representanteNacionalidade String?
+  representanteNome          String?
+  representanteRg            String?
+  representanteRgOrgao       String?
+  representanteTelefone      String?
+  telefone                   String?
+  uf                         String?
+  validadeProposta           String?       @default("60")
+  logoData                   String?       @db.Text
+  logoPosicao                String?       @default("topo-esquerda")
+  bid                        Bid[]
+  organization               Organization? @relation(fields: [organizationId], references: [id])
+  contrato                   Contrato[]
+  importJob                  ImportJob[]
+
+  @@unique([cnpj, organizationId])
+  @@index([organizationId])
+}
+
+model ContractAlert {
+  id                 String       @id @default(cuid())
+  createdAt          DateTime     @default(now())
+  organizationId     String
+  contratoCacheId    String
+  numeroControlePNCP String
+  tipo               String
+  emailSent          Boolean      @default(false)
+  emailSentAt        DateTime?
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, numeroControlePNCP, tipo])
+  @@index([createdAt(sort: Desc)])
+  @@index([organizationId, emailSent])
+}
+
+model Contrato {
+  id              String            @id @default(cuid())
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime @default(now())
+  organizationId  String
+  numero          String?
+  objeto          String
+  orgao           String
+  companyId       String?
+  bidId           String?
+  pncpControle    String?           @db.VarChar(255)
+  valorInicial    Float
+  dataInicio      DateTime
+  dataFim         DateTime
+  indiceReajuste  IndiceReajuste    @default(NENHUM)
+  diasAviso       Int[]             @default([30, 15, 7])
+  status          ContratoStatus    @default(VIGENTE)
+  observacao      String?
+  company         Company?          @relation(fields: [companyId], references: [id])
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contratoAditivo ContratoAditivo[]
+
+  @@index([dataFim])
+  @@index([organizationId])
+  @@index([status])
+}
+
+model ContratoAditivo {
+  id             String      @id @default(cuid())
+  createdAt      DateTime    @default(now())
+  contratoId     String
+  numero         String?
+  tipo           AditivoTipo
+  dataAssinatura DateTime
+  novaDataFim    DateTime?
+  acrescimoValor Float?
+  motivo         String?
+  observacao     String?
+  contrato       Contrato    @relation(fields: [contratoId], references: [id], onDelete: Cascade)
+
+  @@index([contratoId])
+}
+
+model EmailOptOut {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+  source    String?
+  reason    String?
+  feedback  String?
+
+  @@index([email])
+}
+
+// Whitelist: emails confirmados pela validação SMTP local (celular).
+// O /api/phone/pending exclui validados recentes (<30d) para não reprovar;
+// o envio em lote pode exigir validação fresca antes de disparar.
+model EmailValidado {
+  id         String   @id @default(cuid())
+  email      String   @unique
+  validadoEm DateTime @default(now())
+  origem     String?
+
+  @@index([email])
+  @@index([validadoEm])
+}
+
+// ─── Cadência de outreach PVP (5 toques: D1, D4, D8, D14, D21) ───────────────
+// Rastreia em qual step cada prospect está. Cron job dispara follow-ups.
+model OutreachSequence {
+  id              String    @id @default(cuid())
+  createdAt       DateTime  @default(now())
+  // Identificação do prospect
+  email           String
+  cnpjFornecedor  String?
+  nomeEmpresa     String?
+  nomeFantasia    String?
+  // Qual contrato do PNCP originou esta sequência
+  contratoCacheId String?
+  numeroControlePNCP String?
+  // Cadência
+  step            Int       @default(1) // 1=D1, 2=D4, 3=D8, 4=D14, 5=D21
+  status          String    @default("PENDING") // PENDING, SENT, REPLIED, CONVERTED, UNSUBSCRIBED, BOUNCED
+  sentAt          DateTime?
+  nextStepAt      DateTime? // quando disparar o próximo step
+  repliedAt       DateTime?
+  convertedAt     DateTime?
+  // Dados do signup token gerado para este prospect
+  signupToken     String?
+  // Metadados para os follow-ups
+  utmCampaign     String?
+  utmSource       String?
+
+  @@index([email])
+  @@index([cnpjFornecedor])
+  @@index([status, nextStepAt])
+  @@index([nextStepAt])
+}
+
+model FileAsset {
+  id            String    @id @default(cuid())
+  createdAt     DateTime  @default(now())
+  importJobId   String
+  filename      String
+  path          String
+  mimeType      String
+  size          Int
+  sha256        String
+  textExtracted String?
+  extractionLog Json?
+  fileDeletedAt DateTime?
+  importJob     ImportJob @relation(fields: [importJobId], references: [id])
+}
+
+model ImportJob {
+  id             String        @id @default(cuid())
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime @default(now())
+  status         ImportStatus  @default(PENDING)
+  orgao          String?
+  numeroProcesso String?
+  numeroEdital   String?
+  ano            Int?
+  log            Json?
+  dedupMerged    Boolean       @default(false)
+  companyId      String?
+  licitacaoId    String?       @unique
+  organizationId String?
+  fileAsset      FileAsset[]
+  company        Company?      @relation(fields: [companyId], references: [id])
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  Licitacoes     Licitacoes?
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([organizationId])
+  @@index([organizationId, status])
+}
+
+model Impugnacao {
+  id             String           @id @default(cuid())
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime @default(now())
+  organizationId String
+  licitacaoId    String?
+  tituloEdital   String?
+  orgao          String?
+  numeroEdital   String?
+  motivoUsuario  String
+  textoGerado    String
+  status         ImpugnacaoStatus @default(GERADA)
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+model Licitacoes {
+  id                            String     @id @default(cuid())
+  createdAt                     DateTime   @default(now())
+  updatedAt                     DateTime @default(now())
+  importJobId                   String?    @unique
+  cabecalho                     Json?
+  parecerCompleto               String?
+  resumoExecutivo               String?
+  pontosCriticos                String?
+  estruturaProposta             String?
+  documentosHabilitacao         String?
+  cronograma                    String?
+  analiseJuridica               String?
+  estrategiaRecomendada         String?
+  bloco1_identificacao          String?
+  bloco2_objeto                 String?
+  bloco3_habilitacao_juridica   String?
+  bloco4_qualificacao_economica String?
+  bloco5_qualificacao_tecnica   String?
+  bloco6_sancoes                String?
+  bloco7_pagamento              String?
+  bloco8_alertas                String?
+  resumoCompleto                String?
+  itensExtraidos                Json?
+  dadosEstruturados             Json?
+  ano                           Int?
+  numeroEdital                  String?
+  numeroProcesso                String?
+  orgao                         String?
+  checklistHabilitacao          Json?
+  bid                           Bid?
+  importJob                     ImportJob? @relation(fields: [importJobId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([orgao])
+  @@index([numeroProcesso])
+  @@index([ano])
+}
+
+/// ─── Catálogo Central de Licitações (índice global) ───────────────────────────
+/// Modelo centralizado que armazena TODAS as licitações coletadas de TODAS as
+/// fontes (PNCP, portais, DOU, Diários Oficiais, etc.). Independente de organização.
+/// Alimentado continuamente pelos crawlers. Busca instantânea via FTS.
+model LicitacaoCatalog {
+  id                     String    @id @default(cuid())
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  // ── Identificação ──
+  externalId             String    // ID único da fonte (ex: PNCP-12345, BLL-678)
+  fonte                  String    // PNCP, BLL, TCE_BA, DOU, COMPRASNET_BA, etc.
+  fonteUrl               String?   // URL do portal de origem
+
+  // ── Tipo de registro ──
+  // LICITACAO = edital/contratação aberta
+  // ATA = ata de registro de preços (ARP)
+  // EMPENHO = empenho/contrato firmado
+  tipo                   String    @default("LICITACAO")
+
+  // ── Deduplicação ──
+  // Hash normalizado para dedup entre fontes (CNPJ+numero+ano ou objeto+orgao)
+  dedupHash              String    @unique
+
+  // ── Dados da licitação ──
+  orgaoNome              String
+  orgaoCnpj              String?
+  uf                     String?
+  municipio              String?
+  numeroEdital           String?
+  numeroProcesso         String?
+  objeto                 String
+  modalidade             String?
+  valorEstimado          Float?
+
+  // ── Datas ──
+  dataPublicacao         DateTime?
+  dataEncerramentoProposta DateTime?
+  dataAbertura           DateTime?
+
+  // ── URLs ──
+  urlEdital              String?
+  urlPortal              String?
+
+  // ── Campos específicos de ATA e EMPENHO ──
+  fornecedorNome         String?   // nome do fornecedor (ata/empenho)
+  fornecedorCnpj         String?   // CNPJ do fornecedor
+  numeroContrato         String?   // número do contrato/empenho
+  dataVigenciaInicio     DateTime? // vigência do contrato/ata
+  dataVigenciaFim        DateTime? // fim da vigência
+
+  // ── Metadados ──
+  situacao               String?   // ABERTA, ENCERRADA, SUSPENSA, etc.
+  itens                  Json?
+  tags                   String[]  @default([])
+  scoreRelevancia        Float     @default(0)
+
+  // ── Saúde da coleta ──
+  lastSeenAt             DateTime  @default(now())
+  coletaCount            Int       @default(1)  // quantas vezes foi coletado
+
+  // ── Busca full-text (PostgreSQL FTS) ──
+  // Gerado por trigger ou aplicação a partir de orgaoNome + objeto + modalidade
+  searchVector           Unsupported("tsvector")?
+
+  @@index([fonte])
+  @@index([uf])
+  @@index([tipo])
+  @@index([orgaoNome])
+  @@index([situacao])
+  @@index([dataPublicacao(sort: Desc)])
+  @@index([dataEncerramentoProposta])
+  @@index([valorEstimado])
+  @@index([lastSeenAt(sort: Desc)])
+  @@index([fonte, situacao])
+  @@index([uf, dataEncerramentoProposta])
+}
+
+model LicitanteProspecto {
+  id              String         @id @default(cuid())
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime @default(now())
+  organizationId  String
+  cnpj            String
+  nome            String?
+  nomeFantasia    String?
+  uf              String?
+  municipio       String?
+  cep             String?
+  endereco        String?
+  email           String?
+  telefone        String?
+  site            String?
+  cnae            String?
+  cnaeDescricao   String?
+  porte           String?
+  capitalSocial   Float?
+  dataAbertura    String?
+  simplesNacional Boolean?
+  socios          Json?
+  totalContratos  Int?
+  valorTotal      Float?
+  ultimoContrato  String?
+  ufsAtuacao      String[]       @default([])
+  status          OutreachStatus @default(NOVO)
+  tags            String[]       @default([])
+  notes           String?
+  contatadoEm     DateTime?
+  responsavel     String?
+  enrichedAt      DateTime?
+  source          String?        @default("pncp")
+  isActive        Boolean        @default(true)
+  organization    Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([cnpj, organizationId])
+  @@index([cnpj])
+  @@index([createdAt(sort: Desc)])
+  @@index([organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, uf])
+}
+
+model ManusChat {
+  id             String         @id @default(cuid())
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime @default(now())
+  title          String?
+  userId         String
+  organizationId String?
+  taskId         String?
+  status         String         @default("active")
+  organization   Organization?  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  manusMessage   ManusMessage[]
+
+  @@index([createdAt(sort: Desc)])
+  @@index([organizationId])
+  @@index([userId])
+}
+
+model ManusMessage {
+  id        String    @id @default(cuid())
+  createdAt DateTime  @default(now())
+  chatId    String
+  role      String
+  content   String
+  metadata  Json?
+  manusChat ManusChat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@index([chatId])
+  @@index([createdAt])
+}
+
+model MarketPrice {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+  source         String
+  descricao      String
+  valorUnitario  Float
+  quantidade     Float?
+  unidade        String?
+  orgao          String?
+  ano            Int?
+  organizationId String?
+  refId          String?
+  cnpj           String?
+  uf             String?
+
+  @@index([createdAt(sort: Desc)])
+  @@index([descricao])
+  @@index([orgao])
+  @@index([cnpj])
+  @@index([uf])
+  @@index([uf, ano])
+  @@index([organizationId])
+}
+
+model MercadoPagoWebhookLog {
+  id             String   @id @default(cuid())
+  receivedAt     DateTime @default(now())
+  mpEventId      String?
+  eventType      String
+  status         String
+  orgId          String?
+  paymentId      String?
+  subscriptionId String?
+  customerId     String?
+  payload        Json
+  errorMessage   String?
+
+  @@index([eventType])
+  @@index([orgId])
+  @@index([paymentId])
+  @@index([receivedAt(sort: Desc)])
+  @@index([subscriptionId])
+}
+
+/// Log de execução das crons — run-cron.sh insere no início e atualiza no fim.
+/// O painel usa pra grade de monitoramento e alerta de cron que não rodou.
+model CronRun {
+  id           String    @id @default(cuid())
+  name         String
+  startedAt    DateTime  @default(now())
+  finishedAt   DateTime?
+  httpStatus   Int?
+  durationMs   Int?
+  status       String    @default("running")
+  errorMessage String?
+
+  @@index([name])
+  @@index([startedAt(sort: Desc)])
+  @@index([status])
+}
+
+/// Log de cada email enviado — sendEmailOrThrow grava provider + resultado.
+/// Permite cota diária por provider e comparativo Resend×Brevo no painel.
+model EmailSendLog {
+  id           String   @id @default(cuid())
+  sentAt       DateTime @default(now())
+  provider     String
+  recipient    String
+  subject      String?
+  kind         String?
+  status       String
+  messageId    String?
+  errorMessage String?
+
+  @@index([provider, sentAt])
+  @@index([sentAt(sort: Desc)])
+  @@index([status])
+}
+
+model MonitorCapacityLog {
+  id              String   @id @default(cuid())
+  createdAt       DateTime @default(now())
+  totalMonitors   Int
+  uniqueUrls      Int
+  newEvents       Int
+  alertsSent      Int
+  errorCount      Int
+  avgResponseMs   Int
+  maxResponseMs   Int
+  batchSize       Int
+  capacityPct     Int
+  alertDispatched Boolean  @default(false)
+
+  @@index([createdAt(sort: Desc)])
+}
+
+model Organization {
+  id                   String                @id @default(cuid())
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime @default(now())
+  name                 String
+  slug                 String                @unique
+  plan                 OrgPlan               @default(FREE)
+  status               OrgStatus             @default(TRIAL)
+  trialEndsAt          DateTime?
+  maxUsers             Int                   @default(1)
+  maxBids              Int                   @default(10)
+  stripeCustomerId     String?               @unique
+  stripeSubscriptionId String?               @unique
+  stripePriceId        String?
+  currentPeriodEnd     DateTime?
+  cnpj                 String?               @db.VarChar(18)
+  razaoSocial          String?               @db.VarChar(255)
+  pncpCachedAt         DateTime?
+  onboardingOrgao      String?
+  onboardingUf         String?
+  asaasCustomerId      String?               @unique
+  asaasSubscriptionId  String?
+  asaasPaymentId       String?
+  asaasInvoiceUrl      String?
+  bfPromo              Boolean               @default(false) // veio de email/compra na campanha BF → plano a R$97, 10 IA/mês
+  mpCustomerId         String?               @unique
+  mpSubscriptionId     String?
+  mpPaymentId          String?
+  mpInvoiceUrl         String?
+  mpCardTokenId        String?
+  aiUsageLog           AiUsageLog[]
+  appSettings          AppSettings[]
+  auditLog             AuditLog[]
+  bid                  Bid[]
+  bidMonitor           BidMonitor[]
+  certidao             Certidao[]
+  company              Company[]
+  contractAlert        ContractAlert[]
+  contrato             Contrato[]
+  importJob            ImportJob[]
+  impugnacao           Impugnacao[]
+  licitanteProspecto   LicitanteProspecto[]
+  manusChat            ManusChat[]
+  pcaMatch             PcaMatch[]
+  pncpKeyword          PncpKeyword[]
+  pncpNotification     PncpNotification[]
+  portalAlerta         PortalAlerta[]
+  productCatalog       ProductCatalog[]
+  promptConfig         PromptConfig[]
+  reportTemplate       ReportTemplate[]
+  user                 User[]
+  funnelEvent          FunnelEvent[]
+  whatsJourney         WhatsJourney?
+  waSalesLead          WaSalesLead?
+
+  @@index([onboardingOrgao])
+}
+
+/**
+ * Jornada WhatsApp de 7 dias — assistente que monitora cada passo do
+ * trial (edital → IA → proposta → certidões → preço → envio no portal)
+ * e cobra exatamente o que falta, ancorado num edital real do radar.
+ * O envio é manual via wa.me (v1): o cron gera o lote diário em
+ * WhatsJourneyMessage e o script wa-jornada-hoje imprime os links.
+ */
+model WhatsJourney {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  organizationId String   @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String?  // contato principal (dono do whatsappNumber)
+  status         String   @default("active") // active|attendant|converted|closed|expired
+  startAt        DateTime @default(now())
+  edital         String?  @db.Text // snapshot JSON do edital âncora
+  stepsDone      String   @default("{}") // JSON {view, ai, proposal, docs, price}
+  lastStepSent   Int      @default(0)
+  lastMsgAt      DateTime?
+  repliedAt      DateTime?
+  outcome        String?  // enviou|nao_enviou|pagou|preco_caro|perdeu_prazo
+  messages       WhatsJourneyMessage[]
+
+  @@index([status])
+}
+
+/**
+ * Agente de vendas no WhatsApp (scripts/wa-sales-agent.mjs) — um registro por
+ * organização em trial. Guarda estágio do funil, qualificação BANT, dores,
+ * objeções e o histórico curto da conversa. HANDOFF = cliente quer pagar,
+ * o dono assume e o agente para de responder.
+ */
+model WaSalesLead {
+  id             String    @id @default(cuid())
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  organizationId String    @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  numero         String?
+  stage          String    @default("CONEXAO") // CONEXAO|DIAGNOSTICO|VALOR|OBJECAO|FECHAMENTO|HANDOFF|PERDIDO
+  temperatura    String    @default("FRIO") // FRIO|MORNO|QUENTE
+  score          Int       @default(0)
+  bant           Json      @default("{}") // {need, authority, timeline, budget}
+  dores          Json      @default("[]")
+  objecoes       Json      @default("[]")
+  history        Json      @default("[]") // últimos turnos [{r:"u"|"a", t, at}]
+  resumo         String?   @db.Text
+  aiDay          String?
+  aiCount        Int       @default(0)
+  lastInboundAt  DateTime?
+  retomadas      Int       @default(0)
+  lastRetomadaAt DateTime?
+  sqlAt          DateTime?
+  handoffAt      DateTime?
+  handoffReason  String?
+
+  @@index([stage])
+  @@index([temperatura])
+}
+
+model WhatsJourneyMessage {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  journeyId String
+  journey   WhatsJourney @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  step      Int
+  kind      String   @default("step") // step|nudge|reply_enviou|reply_nao|expired
+  text      String   @db.Text
+  waLink    String?  @db.Text
+  sentAt    DateTime?
+
+  @@index([journeyId, sentAt])
+  @@index([createdAt])
+}
+
+model OrgaoSaude {
+  id               String   @id @default(cuid())
+  cnpj             String
+  nomeOrgao        String
+  risco            String
+  cnpjStatus       String
+  porte            String
+  naturezaJuridica String
+  dataAbertura     String?
+  siconfi          Json
+  capag            Json?
+  indicadores      Json
+  avisos           String[]
+  fonteDados       String
+  dataCalculo      DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @default(now())
+
+  @@index([cnpj, dataCalculo(sort: Desc)])
+}
+
+model PcaMatch {
+  id             String       @id @default(cuid())
+  createdAt      DateTime     @default(now())
+  organizationId String
+  orgaoCnpj      String
+  orgaoNome      String
+  uf             String?
+  sequencialPca  Int
+  numeroItem     Int
+  descricao      String
+  valorTotal     Float
+  categoriaItem  String?
+  dataDesejada   String?
+  matchedKeyword String
+  pncpOrgaoUrl   String
+  updatedAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, orgaoCnpj, sequencialPca, numeroItem])
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([organizationId])
+  @@index([organizationId, updatedAt(sort: Desc)])
+  @@index([organizationId, uf, createdAt(sort: Desc)])
+}
+
+model PlatformFeatureFlags {
+  id                 Int      @id @default(1)
+  mercadoPagoEnabled Boolean  @default(false)
+  trialBlockEnabled  Boolean  @default(false)
+  whatsappEnabled    Boolean  @default(false)
+  maisPortaisEnabled Boolean  @default(false)
+  ocrAvancadoEnabled Boolean  @default(false)
+  pwaEnabled         Boolean  @default(false)
+  whiteLabelEnabled  Boolean  @default(false)
+  publicApiEnabled   Boolean  @default(false)
+  ecnpjEnabled       Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @default(now())
+}
+
+model PncpContractDetail {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+  numeroControle String   @unique
+  cnpjFornecedor String?
+  nomeFornecedor String?
+  valor          Float?
+  dataAssinatura String?
+  objeto         String?
+  modalidade     String?
+  cnpjOrgao      String?
+  nomeOrgao      String?
+  uf             String?
+
+  @@index([cnpjFornecedor])
+  @@index([cnpjOrgao])
+  @@index([createdAt])
+  @@index([dataAssinatura])
+  @@index([uf])
+}
+
+model PncpContratoCache {
+  id                       String    @id @default(cuid())
+  createdAt                DateTime  @default(now())
+  numeroControlePNCP       String    @unique
+  dataPublicacao           DateTime
+  tipoContratoId           Int?
+  tipoContratoNome         String?
+  cnpjFornecedor           String?
+  nomeFornecedor           String?
+  cnpjOrgao                String?
+  nomeOrgao                String?
+  ufOrgao                  String?
+  municipioOrgao           String?
+  objeto                   String?
+  valorGlobal              Float?
+  dataVigenciaInicio       DateTime?
+  dataVigenciaFim          DateTime?
+  numeroContratoEmpenho    String?
+  numeroControlePncpCompra String?
+  processo                 String?
+  urlContrato              String?
+  emailFornecedor          String?
+  telefoneFornecedor       String?
+  nomeFantasiaFornecedor   String?
+  porteFornecedor          String?
+  cnaeFornecedor           String?
+  cnaeDescricaoFornecedor  String?
+  enrichedAt               DateTime?
+  pdfTipoDocumento         String?
+  pdfEmailExtraido         String?
+  pdfNumeroDocumento       String?
+  pdfVigenciaInicio        String?
+  pdfVigenciaFim           String?
+  pdfParsedAt              DateTime?
+  itensCompra              Json?
+  totalItensCompra         Int?
+  itensFetchedAt           DateTime?
+  payload                  Json?
+  segmento                 String?
+  categoriaObjeto          String?
+  faixaValor               String?
+  emailProspeccaoEnviadoEm DateTime?
+  historicoCompletoEm      DateTime?
+  modalidade               String?
+  prospeccaoTier           String?
+  prospeccaoScore          Int?
+
+  @@index([cnpjFornecedor])
+  @@index([cnpjOrgao])
+  @@index([dataPublicacao])
+  @@index([dataPublicacao, segmento])
+  @@index([dataPublicacao, tipoContratoId])
+  @@index([dataPublicacao, ufOrgao])
+  @@index([faixaValor])
+  @@index([modalidade])
+  @@index([segmento])
+  @@index([tipoContratoId])
+  @@index([ufOrgao])
+  @@index([ufOrgao, segmento])
+}
+
+// Item de ata/contrato com preço unitário homologado — base do "Radar de Preços".
+// Populado sob demanda: a busca filtra atas candidatas no PncpContratoCache e
+// hidrata os itens via /orgaos/{cnpj}/atas/{ano}/{seq}/itens (1 chamada por ata).
+model PncpItemPreco {
+  id              String    @id @default(cuid())
+  createdAt       DateTime  @default(now())
+
+  // Origem: chaves PNCP (ata = compraKey-seqAta, compra = cnpj-1-seq/ano)
+  ataKey          String
+  compraKey       String?
+  numeroItem      Int?
+  fonteTipo       Int?      // 99 = ATA, demais = tipoContratoId do contrato
+
+  // Item
+  descricao       String
+  descricaoNorm   String
+  unidade         String?
+  marca           String?
+  quantidade      Float?
+  valorUnitario   Float
+  valorTotal      Float?
+  valorTipo       String?   // HOMOLOGADO | ESTIMADO
+
+  // Vencedor do item
+  fornecedorCnpj  String?
+  fornecedorNome  String?
+
+  // Contexto geográfico/órgão (municipio canonizado IBGE)
+  orgaoNome       String?
+  orgaoCnpj       String?
+  uf              String?
+  municipio       String?
+
+  // Datas e vigência (preço "vivo" = mediana só das vigentes)
+  dataHomologacao DateTime?
+  vigenciaFim     DateTime?
+  urlOrigem       String?
+
+  @@unique([ataKey, numeroItem])
+  @@index([descricaoNorm])
+  @@index([uf, dataHomologacao])
+  @@index([ataKey])
+}
+
+model PncpKeyword {
+  id             String       @id @default(cuid())
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @default(now())
+  organizationId String
+  keyword        String
+  uf             String?
+  cidade         String?
+  valorMaximo    Float?
+  isActive       Boolean      @default(true)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([organizationId, isActive])
+  @@index([uf])
+}
+
+model PncpNotification {
+  id                       String       @id @default(cuid())
+  createdAt                DateTime     @default(now())
+  organizationId           String
+  keyword                  String
+  pncpId                   String
+  orgaoNome                String
+  orgaoCnpj                String
+  objeto                   String
+  valorEstimado            Float?
+  uf                       String?
+  cidade                   String?
+  dataPublicacao           DateTime
+  dataEncerramentoProposta DateTime?
+  urlEdital                String?
+  pncpUrl                  String
+  isRead                   Boolean      @default(false)
+  isImported               Boolean      @default(false)
+  importJobId              String?
+  score                    Int?
+  tags                     String[]     @default([])
+  linkSistemaOrigem        String?
+  modalidade               String?
+  modalidadeCodigo         Int?
+  modalidadeNome           String?
+  updatedAt                DateTime     @default(now())
+  organization             Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, pncpId])
+  @@index([pncpId])
+  @@index([createdAt(sort: Desc)])
+  @@index([dataPublicacao(sort: Desc)])
+  @@index([organizationId])
+  @@index([organizationId, isRead])
+  @@index([updatedAt(sort: Desc)])
+}
+
+// Oportunidades do marketplace Contrata+Brasil / Sicx (Decreto 13.106/2026).
+// Catalogo global — sem organizationId (mesmo padrao do PncpContratoCache).
+// Alimentado pelo coletor externo (licitacoes-collector/scripts/run-all.js).
+model SicxOpportunity {
+  id            String    @id @default(cuid())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @default(now())
+  externalId    String    @unique
+  titulo        String
+  atividade     String?
+  categoria     String?
+  orgaoNome     String
+  cidade        String?
+  uf            String?
+  objeto        String?
+  valorUnitMax  Float?
+  valorTotalMax Float?
+  dataLimite    DateTime?
+  url           String?
+  status        String    @default("ABERTA")
+  tags          String[]  @default([])
+
+  @@index([uf])
+  @@index([dataLimite])
+  @@index([status])
+  @@index([createdAt(sort: Desc)])
+}
+
+// Dedup de alertas Sicx: 1 alerta por org por oportunidade.
+// Escrita pelo coletor (cron-runner.js pncp-scan) via SQL direto.
+model SicxMatch {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+  organizationId String
+  keyword        String?
+  sicxId         String
+
+  @@unique([organizationId, sicxId])
+  @@index([organizationId])
+}
+
+model PortalAlerta {
+  id                       String              @id @default(dbgenerated("gen_random_uuid()"))
+  createdAt                DateTime            @default(now())
+  portalId                 String
+  portalExternalId         String
+  organizationId           String
+  keyword                  String
+  orgaoNome                String
+  objeto                   String
+  modalidade               String?
+  valorEstimado            Float?
+  dataPublicacao           DateTime?
+  dataEncerramentoProposta DateTime?
+  urlEdital                String?
+  urlPortal                String
+  isRead                   Boolean             @default(false)
+  isImported               Boolean             @default(false)
+  score                    Int?
+  tags                     String[]            @default([])
+  itens                    Json?
+  organization             Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  portalScraperConfig      PortalScraperConfig @relation(fields: [portalId], references: [id])
+
+  @@unique([organizationId, portalId, portalExternalId])
+  @@index([createdAt(sort: Desc)])
+  @@index([organizationId])
+  @@index([organizationId, isRead])
+  @@index([portalId])
+}
+
+model PortalScraperConfig {
+  id            String           @id @default(dbgenerated("gen_random_uuid()"))
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @default(now())
+  plataforma    PortalPlataforma
+  nome          String
+  municipio     String?
+  uf            String?
+  baseUrl       String           @unique
+  isActive      Boolean          @default(true)
+  lastScrapedAt DateTime?
+  lastError     String?
+  portalAlerta  PortalAlerta[]
+
+  @@index([isActive])
+  @@index([plataforma])
+  @@index([uf])
+}
+
+// ── Cadastro global de cidades (IBGE) ──
+// Usado para filtros de UF/cidade em todo o sistema.
+// Fonte: IBGE — 5570 municípios brasileiros.
+model Cidade {
+  id         String   @id @default(cuid())
+  codigoIbge String   @unique                 // código IBGE de 7 dígitos
+  nome       String                           // nome do município
+  uf         String                           // sigla da UF (SP, RJ, etc.)
+  capital    Boolean  @default(false)         // se é capital do estado
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+
+  @@index([uf])
+  @@index([nome])
+}
+
+model ProductCatalog {
+  id             String         @id @default(cuid())
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime @default(now())
+  name           String
+  brand          String?
+  model          String?
+  description    String?
+  specifications Json?
+  certifications Json?
+  organizationId String?
+  organization   Organization?  @relation(fields: [organizationId], references: [id])
+  proposalItem   ProposalItem[]
+
+  @@index([organizationId])
+}
+
+model PromptConfig {
+  id                 String        @id @default(cuid())
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime @default(now())
+  name               String
+  description        String?
+  systemPrompt       String
+  userPromptTemplate String
+  isActive           Boolean       @default(false)
+  organizationId     String?
+  organization       Organization? @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId])
+}
+
+model Proposal {
+  id           String         @id @default(cuid())
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime @default(now())
+  bidId        String
+  status       ProposalStatus @default(EM_PREPARACAO)
+  observacao   String?
+  ata          Ata[]
+  bid          Bid            @relation(fields: [bidId], references: [id])
+  proposalItem ProposalItem[]
+
+  @@index([bidId])
+  @@index([status])
+}
+
+model ProposalItem {
+  id                   String           @id @default(cuid())
+  proposalId           String
+  bidItemId            String?
+  price                Float?
+  iaSuggestion         Json?
+  suggestedProductId   String?
+  suggestionStatus     SuggestionStatus @default(NO_MATCH)
+  codigoItem           String?
+  descricaoItem        String?
+  lanceAuto            Float?
+  link                 String?
+  loteItem             String?
+  marca                String?
+  modelo               String?
+  quantidadeItem       Float?
+  valorCotacao         Float?
+  valorIntervaloMinimo Float?
+  valorOrcado          Float?
+  valorTotal           Float?
+  valorUnitario        Float?
+  vlrUnitMinimo        Float?
+  webPriceResults      Json?
+  bidItem              BidItem?         @relation(fields: [bidItemId], references: [id])
+  proposal             Proposal         @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  productCatalog       ProductCatalog?  @relation(fields: [suggestedProductId], references: [id])
+}
+
+model RadarOrgao {
+  id                   String    @id @default(cuid())
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime @default(now())
+  orgaoNome            String
+  keyword              String
+  cnpjOrgao            String?
+  ocorrencias          Int       @default(1)
+  intervaloDias        Int       @default(0)
+  proximaEstimada      DateTime?
+  valorTotalAccumulado Float     @default(0)
+  lastUrl              String?
+  lastDataPub          DateTime?
+  fonteDados           String    @default("PNCP")
+  uf                   String?
+
+  @@unique([orgaoNome, keyword])
+  @@index([keyword])
+  @@index([orgaoNome])
+  @@index([proximaEstimada])
+  @@index([uf])
+  @@index([updatedAt(sort: Desc)])
+}
+
+model ReportTemplate {
+  id             String        @id @default(cuid())
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime @default(now())
+  name           String
+  description    String?
+  entityType     String
+  template       String
+  format         String        @default("html")
+  isActive       Boolean       @default(true)
+  organizationId String?
+  category       String        @default("report") @db.VarChar(255)
+  isDefault      Boolean       @default(false)
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+
+  @@index([category])
+  @@index([category, isActive])
+  @@index([category, isDefault])
+  @@index([organizationId])
+}
+
+model Session {
+  id             String   @id @default(cuid())
+  token          String   @unique
+  userId         String
+  organizationId String?
+  createdAt      DateTime @default(now())
+  expiresAt      DateTime
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+model SignupToken {
+  id        String    @id @default(cuid())
+  token     String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  data      Json
+  // Preview do dossiê cacheado — o GET monta ~9 queries (groupBy + contains
+  // em tabelas grandes); o payload é determinístico por token e reaberturas
+  // (scanner → humano, volta do follow-up) devem ser instantâneas.
+  preview   Json?
+  previewAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([expiresAt])
+  @@index([token])
+}
+
+model User {
+  id                          String        @id @default(cuid())
+  createdAt                   DateTime      @default(now())
+  updatedAt                   DateTime @default(now())
+  email                       String
+  name                        String
+  password                    String
+  role                        UserRole      @default(USUARIO)
+  isActive                    Boolean       @default(true)
+  canViewBids                 Boolean       @default(true)
+  canCreateBids               Boolean       @default(false)
+  canEditBids                 Boolean       @default(false)
+  canDeleteBids               Boolean       @default(false)
+  canViewProposals            Boolean       @default(true)
+  canCreateProposals          Boolean       @default(false)
+  canEditProposals            Boolean       @default(false)
+  canDeleteProposals          Boolean       @default(false)
+  canViewAtas                 Boolean       @default(true)
+  canCreateAtas               Boolean       @default(false)
+  canEditAtas                 Boolean       @default(false)
+  canDeleteAtas               Boolean       @default(false)
+  canViewCommitments          Boolean       @default(true)
+  canCreateCommitments        Boolean       @default(false)
+  canEditCommitments          Boolean       @default(false)
+  canDeleteCommitments        Boolean       @default(false)
+  canAccessConfig             Boolean       @default(false)
+  canManageUsers              Boolean       @default(false)
+  canViewHomeBids             Boolean       @default(true)
+  canViewHomeAtas             Boolean       @default(true)
+  canViewHomeProposals        Boolean       @default(true)
+  canViewHomeCommitments      Boolean       @default(true)
+  canViewHomeExpiredAtas      Boolean       @default(true)
+  canViewHomeExpiringSoonAtas Boolean       @default(true)
+  canViewHomePinnedReports    Boolean       @default(false)
+  emailVerificationToken      String?       @unique
+  emailVerifiedAt             DateTime?
+  inviteExpiresAt             DateTime?
+  inviteToken                 String?       @unique
+  invitedByUserId             String?
+  isSuperAdmin                Boolean       @default(false)
+  lastSeenAt                  DateTime?
+  organizationId              String?
+  passwordResetExpiresAt      DateTime?
+  passwordResetToken          String?       @unique
+  telegramChatId              String?
+  telegramLinkToken           String?       @unique
+  telegramLinkExpiresAt       DateTime?
+  extensionApiToken           String?       @unique
+  loginOtp                    String?
+  loginOtpExpiresAt           DateTime?
+  // Hash do magic link anterior. Email novo não mata o CTA do email velho
+  // (digest da madrugada invalidava a segunda chance). OTP numérico do
+  // /login/verify continua só em loginOtp — este slot é exclusivo de hash SHA-256.
+  loginOtpPrev                String?
+  loginOtpPrevExpiresAt       DateTime?
+  acceptedTermsAt             DateTime?
+  mustSetPassword             Boolean       @default(false)
+  whatsappNumber              String?
+  googleId                    String?       @unique
+  aiUsageLog                  AiUsageLog[]
+  auditLog                    AuditLog[]
+  blogPost                    BlogPost[]
+  manusChat                   ManusChat[]
+  pushSubscriptions           PushSubscription[]
+  session                     Session[]
+  secretReveals               AdminSecret[] @relation("SecretReveals")
+  secretCreations             AdminSecret[] @relation("SecretCreations")
+  organization                Organization? @relation(fields: [organizationId], references: [id])
+
+  @@unique([email, organizationId])
+  @@index([email])
+  @@index([organizationId])
+}
+
+/// Inscrições Web Push (uma por dispositivo/navegador do usuário).
+/// Usadas para alertar no celular quando o monitor detecta mensagem nova.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model monitor_capacity_config {
+  id                String   @id @default(cuid())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @default(now())
+  warnThreshold     Int      @default(500)
+  criticalThreshold Int      @default(1000)
+  maxBatchSize      Int      @default(20)
+  maxConcurrency    Int      @default(5)
+  alertEmails       String[] @default([])
+  heartbeatEnabled  Boolean  @default(false)
+  heartbeatUrl      String?
+}
+
+/// Itens de compras públicas com situacaoCompraItem = 4 (Deserto) ou 5 (Fracassado).
+/// Populado por /api/cron/pncp-mercado-descoberto a partir do PNCP (/api/search + /itens).
+/// Servido pela rota /api/market-price/fracassadas — busca instantânea no banco.
+model MercadoDescobertoItem {
+  id                    String   @id @default(cuid())
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @default(now())
+
+  // Identificação da compra pai
+  orgaoCnpj             String
+  anoCompra             Int
+  sequencialCompra      Int
+  numeroItem            Int
+  compraKey             String   // "{cnpj}-{ano}-{seq}" para join rápido
+
+  // Dados do órgão / compra
+  orgaoNome             String?
+  objetoCompra          String?
+  modalidadeCodigo      Int?
+  modalidadeNome        String?
+  uf                    String?
+  municipio             String?
+
+  // Dados do item (PNCP /itens)
+  descricao             String?
+  situacaoCompraItem    Int      // 4 = Deserto, 5 = Fracassado
+  situacaoNome          String   // "Deserto" | "Fracassado"
+  materialOuServico     String?  // "M" | "S"
+  quantidade            Float?
+  unidadeMedida         String?
+  valorUnitarioEstimado Float?
+  valorTotal            Float?
+
+  // Datas
+  dataPublicacaoPncp    DateTime?
+  dataAtualizacaoItem   DateTime?
+  descobertoEm          DateTime @default(now())
+
+  // URL canônica no portal PNCP
+  pncpUrl               String?
+
+  @@unique([orgaoCnpj, anoCompra, sequencialCompra, numeroItem])
+  @@index([situacaoCompraItem])
+  @@index([uf, dataPublicacaoPncp])
+  @@index([dataPublicacaoPncp])
+  @@index([descricao])
+}
+
+enum AdesaoStatus {
+  PENDENTE
+  ACEITA
+  RECUSADA
+  ENCERRADA
+}
+
+enum AditivoTipo {
+  PRORROGACAO_PRAZO
+  ACRESCIMO_VALOR
+  REDUCAO_VALOR
+  SUPRESSAO
+  ACRESCIMO_QUANTIDADE
+  ALTERACAO_CLAUSULA
+  OUTRO
+}
+
+enum AlertType {
+  VENCIMENTO
+  VENCIDA
+}
+
+enum AtaStatus {
+  ATIVA
+  VENCIDA
+}
+
+enum BidStatus {
+  EM_ANDAMENTO
+  HOMOLOGADO
+  ATA_PUBLICADA
+  PERDIDO
+  SUSPENSO
+}
+
+enum BlogCategory {
+  NOTICIA
+  MANUTENCAO
+  LEGISLACAO
+  DICA
+  ATUALIZACAO
+}
+
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CertidaoStatus {
+  VALIDA
+  VENCENDO
+  VENCIDA
+}
+
+enum ContratoStatus {
+  VIGENTE
+  VENCIDO
+  RESCINDIDO
+  SUSPENSO
+}
+
+enum ImportStatus {
+  PENDING
+  UPLOADED
+  EXTRACTED
+  PARSED
+  CONFIRMED
+  ERROR
+}
+
+enum ImpugnacaoStatus {
+  GERADA
+  ENVIADA
+  DEFERIDA
+  INDEFERIDA
+  ARQUIVADA
+}
+
+// ─── Funil de Conversão ──────────────────────────────────────────────────────
+
+model FunnelEvent {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+
+  // Estágio do funil: acquisition | activation | conversion | retention | churn
+  stage          String
+
+  // Nome do evento (ex: "email:sent", "signup:complete", "checkout:completed")
+  event          String
+
+  // Identificação (todos opcionais — eventos pré-cadastro não têm org/user)
+  organizationId String?
+  userId         String?
+  email          String?  // para rastrear lead antes do signup
+  sessionId      String?  // para rastrear jornada anônima
+
+  // Atribuição
+  campaignId     String?
+  source         String?  // utm_source, "direct", "email", etc.
+  medium         String?  // utm_medium
+  utmCampaign    String?  // utm_campaign
+  utmContent     String?  // utm_content
+
+  // Dados adicionais do evento (JSON flexível)
+  data           Json?
+
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  campaign       Campaign?      @relation(fields: [campaignId], references: [id])
+
+  @@index([createdAt(sort: Desc)])
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([email, createdAt(sort: Desc)])
+  @@index([event, createdAt(sort: Desc)])
+  @@index([stage, createdAt(sort: Desc)])
+  @@index([campaignId])
+  @@index([sessionId])
+}
+
+model Campaign {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+  name        String
+  source      String?  // "outreach-pncp", "manual", "ads", etc.
+  medium      String?  // "email", "social", "direct"
+  utmCampaign String?
+  utmSource   String?
+  utmContent  String?
+  // Estatísticas agregadas (atualizadas periodicamente)
+  emailsSent      Int @default(0)
+  emailsOpened    Int @default(0)
+  emailsClicked   Int @default(0)
+  signups         Int @default(0)
+  conversions     Int @default(0)
+  funnelEvent     FunnelEvent[]
+
+  @@index([createdAt(sort: Desc)])
+}
+
+enum IndiceReajuste {
+  NENHUM
+  IPCA
+  IGP_M
+  INPC
+  IPC_FIPE
+  OUTRO
+}
+
+enum LogAction {
+  BID_CREATED
+  BID_UPDATED
+  BID_DELETED
+  PROPOSAL_CREATED
+  PROPOSAL_UPDATED
+  PROPOSAL_DELETED
+  ATA_CREATED
+  ATA_UPDATED
+  ATA_DELETED
+  COMMITMENT_CREATED
+  COMMITMENT_UPDATED
+  COMMITMENT_DELETED
+  USER_LOGIN
+  USER_LOGOUT
+  USER_CREATED
+  USER_UPDATED
+  USER_DELETED
+  CONFIG_UPDATED
+  IMPORT_STARTED
+  IMPORT_COMPLETED
+  IMPORT_FAILED
+  OTHER
+  PAYMENT_RECEIVED
+  PAYMENT_OVERDUE
+  PAYMENT_CANCELLED
+  SUBSCRIPTION_CREATED
+  SUBSCRIPTION_CANCELED
+  PAYMENT_REFUNDED
+}
+
+enum MonitorEventType {
+  NEW_MESSAGES
+  SESSION_ENDED
+  KEYWORD_ALERT
+  POLL_ERROR
+}
+
+enum MonitorPlatform {
+  LICITANET
+  BLL
+  COMPRASNET
+  COMPRAS_PUBLICAS
+  BEC_SP
+  LICITAR_DIGITAL
+  OUTRO
+}
+
+enum MonitorStatus {
+  ONLINE
+  OFFLINE
+  UNKNOWN
+}
+
+enum OrgPlan {
+  FREE
+  PROFESSIONAL
+  EMPRESARIAL
+  PERSONALIZADO
+  PRO
+}
+
+enum OrgStatus {
+  TRIAL
+  ACTIVE
+  SUSPENDED
+  CANCELLED
+}
+
+enum OutreachStatus {
+  NOVO
+  CONTATADO
+  INTERESSADO
+  NEGOCIANDO
+  CONVERTIDO
+  DESCARTADO
+}
+
+enum PortalPlataforma {
+  BLL
+  LICITANET
+  BETHA
+  BBMNET
+  COMPRASNET_SP
+  TCE_PR
+  TCE_RS
+  PORTAL_COMPRAS
+  OUTROS
+  LICITAR_DIGITAL
+  COMPRASNET
+  LICITACOES_E
+  TCE_SP
+  TCE_MG
+  TCE_BA
+  TCE_GO
+  COMPRAS_RS
+  TUDO_LICITA
+  PUBLICA
+  DOU
+  COMPRASNET_BA
+  TRANSPARENCIA_MUN
+  BEC_SP
+  COMPRAS_ES
+  COMPRAS_GO
+  PORTAL_CAIXA
+  SIGA_RJ
+  TRANSPARENCIA_PORTAIS
+  BNC
+  COMPRAS_MG
+  PROCERGS
+  FIORILLI
+  LICITA_MAIS_BRASIL
+}
+
+enum ProposalStatus {
+  EM_PREPARACAO
+  ENVIADA
+  VENCIDA
+  NAO_VENCIDA
+  GERADO
+  HOMOLOGADA
+}
+
+enum SuggestionStatus {
+  READY
+  NO_MATCH
+}
+
+enum UserRole {
+  ADMIN
+  GERENTE
+  USUARIO
+  VISUALIZADOR
+}
+
+
+/// Emails de prospecção colhidos de fontes fora do PncpContratoCache
+/// (ex.: PncpContractDetail — 26k CNPJs que não têm linha no cache).
+/// Uma linha por CNPJ. Estoque do enrich; o pipeline de envio lê
+/// PncpContratoCache.emailFornecedor — integração futura.
+model ProspectEmail {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+  cnpj           String   @unique
+  email          String
+  source         String   @default("pncp_contract_detail")
+  nomeFornecedor String?
+
+  @@index([email])
+}
+
+/// Cofre de secrets do superadmin — valores criptografados com
+/// AES-256-GCM pela lib/secrets-vault.ts usando SECRETS_MASTER_KEY
+/// (env). O banco guarda só ciphertext; a chave-mestra NUNCA entra
+/// no banco. Serve de inventário/recuperação, não substitui o
+/// .env.production em runtime.
+model AdminSecret {
+  id             String    @id @default(cuid())
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now())
+  key            String    @unique
+  ciphertext     String
+  category       String    @default("geral")
+  notes          String?
+  lastRevealedAt DateTime?
+  lastRevealById String?
+  lastRevealBy   User?     @relation("SecretReveals", fields: [lastRevealById], references: [id])
+  createdById    String?
+  createdBy      User?     @relation("SecretCreations", fields: [createdById], references: [id])
+}

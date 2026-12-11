@@ -1,0 +1,32 @@
+# Compose de produção — apenas a app web.
+# Postgres fica nativo (PG17), scraper-worker e Evolution rolam nos composes próprios.
+# network_mode: host → 127.0.0.1 continua enxergando banco/redis/scraper sem mudar .env nem Caddy.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: liciteagora-app:latest
+    container_name: liciteagora-web
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    volumes:
+      - ./uploads:/app/uploads
+      - ./backup:/app/backup
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s

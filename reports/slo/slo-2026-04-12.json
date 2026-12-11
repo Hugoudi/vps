@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-04-12T06:38:29.708Z",
+  "total": 15,
+  "successful": 15,
+  "withError": 0,
+  "successRate": 1,
+  "lookbackHours": 24,
+  "minSuccessRate": 0.85,
+  "ok": true
+}

@@ -1,0 +1,10 @@
+import dotenv from "dotenv"; dotenv.config({ path: ".env.vercel-prod" });
+import { PrismaClient } from "@prisma/client";
+const prisma = new PrismaClient({ datasources: { db: { url: process.env.DATABASE_URL } } });
+const ontem = new Date(); ontem.setDate(ontem.getDate()-1); ontem.setHours(0,0,0,0);
+const hoje = new Date(); hoje.setHours(0,0,0,0);
+const orgs = await prisma.$queryRawUnsafe(`SELECT name,"createdAt" FROM "Organization" WHERE "createdAt">=$1 AND "createdAt"<$2 ORDER BY 2`, ontem, hoje);
+console.log(`orgs ontem (${ontem.toISOString().slice(0,10)}):`, orgs.length, orgs.map(o=>o.name));
+const ev = await prisma.$queryRawUnsafe(`SELECT event,count(*)::int c FROM "FunnelEvent" WHERE "createdAt">=$1 AND "createdAt"<$2 AND event IN ('email:sent','email:clicked','convite:viewed','signup:start','signup:complete','checkout:viewed') GROUP BY 1 ORDER BY 2 DESC`, ontem, hoje);
+console.table(ev);
+await prisma.$disconnect();

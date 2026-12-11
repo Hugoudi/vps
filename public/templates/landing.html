@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LiciteAgora — A IA que ganha licitações para você</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    body { font-family: 'Inter', system-ui, sans-serif; }
+  </style>
+</head>
+<body class="bg-white antialiased">
+
+  <!-- Navbar -->
+  <nav class="sticky top-0 z-50 bg-white border-b border-gray-200">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <img src="/Logo.png" alt="LiciteAgora" class="h-10 w-auto object-contain" />
+      <div class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-600">
+        <a href="#como-funciona" class="hover:text-[#1c3572] transition-colors">Como funciona</a>
+        <a href="#funcionalidades" class="hover:text-[#1c3572] transition-colors">Funcionalidades</a>
+        <a href="#preco" class="hover:text-[#1c3572] transition-colors">Planos</a>
+      </div>
+      <a href="/signup" class="hidden md:inline-flex px-5 py-2 rounded-lg text-sm font-bold text-white bg-[#1c3572] hover:opacity-90 transition-opacity">Começar grátis</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="relative overflow-hidden pt-16 pb-20 px-6" style="background: linear-gradient(160deg, #eff6ff 0%, #ffffff 55%, #fffbeb 100%);">
+    <div class="max-w-5xl mx-auto text-center">
+      <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full border border-blue-200 bg-blue-50 text-[#1c3572] mb-6">
+        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+        Para empresas que vendem ao governo
+      </span>
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight mb-6 text-[#1c3572] tracking-tight">
+        A IA que lê o edital, monta a proposta<br />
+        <span class="text-[#f07a0a]">e te avisa antes da concorrência.</span>
+      </h1>
+      <p class="text-lg sm:text-xl max-w-2xl mx-auto mb-8 leading-relaxed text-gray-600">
+        Informe seu CNPJ. Em 30 segundos você descobre quantas licitações do seu segmento foram publicadas esta semana — e quantas a sua concorrência já está ganhando.
+      </p>
+      <div class="max-w-md mx-auto">
+        <form action="/signup" method="GET" class="flex flex-col sm:flex-row gap-2 mb-3">
+          <input type="email" name="email" placeholder="seu@empresa.com.br" required class="flex-1 px-4 py-3 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1c3572]" />
+          <input type="text" name="cnpj" placeholder="CNPJ da empresa" required class="flex-1 px-4 py-3 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1c3572]" />
+        </form>
+        <a href="/signup" class="block w-full py-3 rounded-lg text-base font-bold text-white bg-[#1c3572] hover:opacity-90 transition-opacity text-center">Ver minhas oportunidades →</a>
+      </div>
+      <p class="text-xs text-gray-400 mt-3">Não precisa de cartão. Configura em 2 minutos.</p>
+    </div>
+  </section>
+
+  <!-- Social Proof -->
+  <section class="py-12 border-b border-gray-200">
+    <div class="max-w-5xl mx-auto px-6 text-center">
+      <p class="text-sm text-gray-500 mb-6">Empresas que confiam na plataforma:</p>
+      <div class="flex flex-wrap items-center justify-center gap-8 opacity-50">
+        <span class="text-lg font-bold text-gray-400">Ministério da Educação</span>
+        <span class="text-lg font-bold text-gray-400">Prefeitura de SP</span>
+        <span class="text-lg font-bold text-gray-400">Governo do RJ</span>
+        <span class="text-lg font-bold text-gray-400">Tribunal de Justiça</span>
+        <span class="text-lg font-bold text-gray-400">Polícia Federal</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Funcionalidades -->
+  <section id="funcionalidades" class="py-20 px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-14">
+        <span class="inline-block text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-4 bg-blue-100 text-[#1c3572]">Funcionalidades</span>
+        <h2 class="text-3xl sm:text-4xl font-black text-[#1c3572]">Do edital ao empenho, sem abrir o Excel</h2>
+        <p class="mt-3 text-lg text-gray-600 max-w-2xl mx-auto">ConLicitação te ajuda a encontrar. O LiciteAgora te ajuda a ganhar.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="rounded-2xl border border-gray-200 p-6 bg-white hover:shadow-lg hover:-translate-y-1 transition-all">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-4 bg-blue-50 text-[#1c3572] font-bold text-lg">⚡</div>
+          <h3 class="font-bold text-[#1c3572] mb-2">IA que lê o edital por você</h3>
+          <p class="text-sm text-gray-600">Upload do PDF e em segundos a IA extrai órgão, itens, datas, valores e gera parecer jurídico completo em 8 blocos.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-200 p-6 bg-white hover:shadow-lg hover:-translate-y-1 transition-all">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-4 bg-blue-50 text-[#1c3572] font-bold text-lg">📄</div>
+          <h3 class="font-bold text-[#1c3572] mb-2">Proposta em PDF com um clique</h3>
+          <p class="text-sm text-gray-600">Monte a tabela de preços com cálculo automático de margem e gere o documento formal sem Excel, sem erros.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-200 p-6 bg-white hover:shadow-lg hover:-translate-y-1 transition-all">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-4 bg-blue-50 text-[#1c3572] font-bold text-lg">🔔</div>
+          <h3 class="font-bold text-[#1c3572] mb-2">Alertas que realmente importam</h3>
+          <p class="text-sm text-gray-600">ATAs vencendo, certidões expiradas, empenhos atrasados — aviso por e-mail e WhatsApp antes do prazo.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-200 p-6 bg-white hover:shadow-lg hover:-translate-y-1 transition-all">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-4 bg-blue-50 text-[#1c3572] font-bold text-lg">📊</div>
+          <h3 class="font-bold text-[#1c3572] mb-2">Score de saúde do órgão</h3>
+          <p class="text-sm text-gray-600">Veja histórico de pagamento, previsibilidade e risco antes de participar. Dado exclusivo que ninguém tem.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-200 p-6 bg-white hover:shadow-lg hover:-translate-y-1 transition-all">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-4 bg-blue-50 text-[#1c3572] font-bold text-lg">🛡️</div>
+          <h3 class="font-bold text-[#1c3572] mb-2">Certidões sempre em ordem</h3>
+          <p class="text-sm text-gray-600">Carteira digital com validade de todas as certidões. Nunca mais seja inabilitado por documento vencido.</p>
+        </div>
+        <div class="rounded-2xl border border-gray-200 p-6 bg-white hover:shadow-lg hover:-translate-y-1 transition-all">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-4 bg-blue-50 text-[#1c3572] font-bold text-lg">🔄</div>
+          <h3 class="font-bold text-[#1c3572] mb-2">Ciclo completo</h3>
+          <p class="text-sm text-gray-600">Edital → Proposta → ATA → Empenho. Tudo num único sistema. Os outros param na busca.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Como funciona -->
+  <section id="como-funciona" class="py-20 px-6 bg-gray-50">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-14">
+        <span class="inline-block text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-4 bg-blue-100 text-[#1c3572]">Como funciona</span>
+        <h2 class="text-3xl sm:text-4xl font-black text-[#1c3572]">4 passos. 2 minutos. Sem burocracia.</h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="text-center p-6 bg-white rounded-2xl border border-gray-200">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 text-xl font-black text-white" style="background: linear-gradient(135deg,#1c3572,#f07a0a)">01</div>
+          <h3 class="font-bold text-[#1c3572] mb-2">Cadastre seu CNPJ</h3>
+          <p class="text-sm text-gray-600">Informe seu e-mail e CNPJ. A plataforma já identifica seu segmento.</p>
+        </div>
+        <div class="text-center p-6 bg-white rounded-2xl border border-gray-200">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 text-xl font-black text-white" style="background: linear-gradient(135deg,#1c3572,#f07a0a)">02</div>
+          <h3 class="font-bold text-[#1c3572] mb-2">Veja suas oportunidades</h3>
+          <p class="text-sm text-gray-600">Dashboard pré-configurado com licitações do seu segmento publicadas esta semana.</p>
+        </div>
+        <div class="text-center p-6 bg-white rounded-2xl border border-gray-200">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 text-xl font-black text-white" style="background: linear-gradient(135deg,#1c3572,#f07a0a)">03</div>
+          <h3 class="font-bold text-[#1c3572] mb-2">Analise com a IA</h3>
+          <p class="text-sm text-gray-600">Upload do edital em PDF e receba o parecer jurídico completo em 8 blocos em segundos.</p>
+        </div>
+        <div class="text-center p-6 bg-white rounded-2xl border border-gray-200">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 text-xl font-black text-white" style="background: linear-gradient(135deg,#1c3572,#f07a0a)">04</div>
+          <h3 class="font-bold text-[#1c3572] mb-2">Gere a proposta</h3>
+          <p class="text-sm text-gray-600">Monte a tabela de preços e gere o PDF formal em menos de 1 minuto.</p>
+        </div>
+      </div>
+      <div class="text-center mt-10">
+        <a href="/signup" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-white text-base bg-[#1c3572] hover:opacity-90 transition-opacity shadow-xl">Começar agora →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Final -->
+  <section class="py-20 px-6" style="background: linear-gradient(135deg,#1c3572 0%,#2a4a9a 60%,#1c3572 100%)">
+    <div class="max-w-3xl mx-auto text-center text-white">
+      <h2 class="text-3xl sm:text-4xl font-black mb-5 leading-tight">
+        Sua concorrência já está usando.<br /><span class="text-[#f07a0a]">E você ainda está no Excel?</span>
+      </h2>
+      <p class="text-lg mb-8 text-blue-200">Crie sua conta em 30 segundos. Sem cartão. Sem compromisso.</p>
+      <a href="/signup" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-white text-base bg-[#f07a0a] hover:opacity-90 transition-opacity shadow-xl">Criar conta grátis →</a>
+      <p class="mt-4 text-sm text-blue-300">Já tem uma conta? <a href="/login" class="text-white hover:underline font-semibold">Entrar</a></p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-10 px-6 border-t border-gray-200 bg-gray-50">
+    <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div>
+        <img src="/Logo.png" alt="LiciteAgora" class="h-12 w-auto object-contain mb-2" />
+        <p class="text-sm text-gray-500">A IA que ganha licitações para você.</p>
+      </div>
+      <div class="flex gap-6 text-sm text-gray-600">
+        <a href="/login" class="hover:text-[#1c3572]">Entrar</a>
+        <a href="mailto:comercial@liciteagora.com.br" class="hover:text-[#1c3572]">Contato</a>
+        <a href="/termos" class="hover:text-[#1c3572]">Termos</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

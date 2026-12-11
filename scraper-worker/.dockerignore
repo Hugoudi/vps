@@ -1,0 +1,5 @@
+# scraper-worker/.dockerignore
+node_modules/
+dist/
+*.md
+.env

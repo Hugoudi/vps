@@ -1,0 +1,254 @@
+﻿node.exe : Vercel CLI 54.21.1 (Node.js 22.17.1)
+At C:\Users\Hugo\AppData\Roaming\npm\vercel.ps1:24 char:5
++     & "node$exe"  "$basedir/node_modules/vercel/dist/vc.js" $args
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Vercel CLI 54.21.1 (Node.js 22.17.1):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+{
+  "query": {
+    "metric": "vercel.analytics_pageview.count",
+    "aggregation": "sum",
+    "groupBy": [
+      "request_path"
+    ],
+    "filter": "(startswith(request_path,'/termos')) and (environment eq 'production')",
+    "startTime": "2026-09-04T01:39:42.907Z",
+    "endTime": "2026-09-11T01:39:42.907Z",
+    "granularity": {
+      "hours": 4
+    },
+    "orderBy": "count",
+    "orderDirection": "desc"
+  },
+  "summary": [
+    {
+      "vercel_analytics_pageview_count_sum": 29,
+      "request_path": "/termos"
+    }
+  ],
+  "data": [
+    {
+      "timestamp": "2026-09-04T00:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-04T04:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-04T08:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-04T12:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-04T16:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-04T20:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-05T00:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-05T04:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-05T08:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-05T12:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-05T16:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-05T20:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-06T00:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-06T04:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-06T08:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-06T12:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-06T16:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-06T20:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-07T00:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-07T04:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-07T08:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-07T12:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-07T16:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-07T20:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-08T00:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-08T04:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-08T08:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-08T12:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-08T16:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-08T20:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-09T00:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-09T04:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-09T08:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-09T12:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 10,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-09T16:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 1,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-09T20:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-10T00:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-10T04:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-10T08:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-10T12:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 17,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-10T16:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-10T20:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 1,
+      "request_path": "/termos"
+    },
+    {
+      "timestamp": "2026-09-11T00:00:00.000Z",
+      "vercel_analytics_pageview_count_sum": 0,
+      "request_path": "/termos"
+    }
+  ],
+  "statistics": {
+    "bytesRead": 18295708,
+    "rowsRead": 436644,
+    "dbTimeSeconds": 0.274214506149292
+  },
+  "orderBy": "count",
+  "orderDirection": "desc"
+}

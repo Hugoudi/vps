@@ -1,0 +1,111 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configura&#231;&#245;es - LiciteAgora Monitor</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .container { background: white; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); width: 100%; max-width: 480px; overflow: hidden; animation: slideUp 0.4s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 28px 32px; color: white; }
+        .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+        .header p { font-size: 13px; opacity: 0.8; }
+        .body { padding: 32px; }
+        .status-msg { padding: 12px 14px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; display: none; }
+        .status-msg.show { display: block; }
+        .status-msg.success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .status-msg.error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .status-msg.info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+        .section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #9ca3af; margin-bottom: 16px; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 600; font-size: 13px; color: #374151; margin-bottom: 6px; }
+        input { width: 100%; padding: 11px 14px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px; font-family: inherit; transition: all 0.2s; color: #1f2937; background: #f9fafb; }
+        input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.12); background: white; }
+        input[readonly] { color: #6b7280; background: #f3f4f6; }
+        .divider { height: 1px; background: #f3f4f6; margin: 24px 0; }
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(102,126,234,0.35); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-secondary { background: #f3f4f6; color: #374151; margin-top: 10px; }
+        .btn-secondary:hover { background: #e5e7eb; }
+        .btn-test { background: white; color: #667eea; border: 1.5px solid #667eea; margin-top: 10px; }
+        .btn-test:hover { background: #eff6ff; }
+        .btn-test:disabled { opacity: 0.5; cursor: not-allowed; }
+        .logged-in-info { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; display: none; }
+        .logged-in-info.show { display: flex; align-items: center; gap: 10px; }
+        .logged-in-info span { font-size: 13px; color: #166534; font-weight: 500; flex: 1; }
+        .btn-logout { border: none; background: none; color: #dc2626; font-size: 12px; font-weight: 600; cursor: pointer; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
+        .btn-logout:hover { background: #fee2e2; }
+        .keywords-hint { font-size: 12px; color: #9ca3af; margin-top: 6px; }
+        textarea { width: 100%; padding: 11px 14px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 13px; font-family: monospace; min-height: 90px; resize: vertical; transition: all 0.2s; }
+        textarea:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.12); }
+        .spinner-inline { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>&#9881;&#65039; Configura&#231;&#245;es</h1>
+            <p>LiciteAgora Monitor &#8212; Extens&#227;o Chrome</p>
+        </div>
+        <div class="body">
+            <div id="statusMsg" class="status-msg"></div>
+
+            <!-- Estado: logado -->
+            <div id="loggedInInfo" class="logged-in-info">
+                <span>&#10003; Conectado ao LiciteAgora</span>
+                <button id="btnLogout" class="btn-logout">Sair</button>
+            </div>
+
+            <!-- Sess&#227;o: login -->
+            <div id="loginSection">
+                <div class="section-title">Acesso &#224; conta</div>
+                <div class="form-group">
+                    <label for="serverUrl">URL do Servidor</label>
+                    <input type="url" id="serverUrl" value="https://liciteagora.com.br" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" placeholder="seu@email.com" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" placeholder="Sua senha" autocomplete="current-password">
+                </div>
+                <button id="btnLogin" class="btn btn-primary">&#128275; Entrar e Sincronizar</button>
+                <button id="btnTest" class="btn btn-test" disabled>&#128268; Testar Conex&#227;o</button>
+
+                <div class="divider"></div>
+
+                <div class="section-title">Token da extens&#227;o</div>
+                <div class="form-group">
+                    <label for="tokenDisplay">Token de autentica&#231;&#227;o</label>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <input type="text" id="tokenDisplay" placeholder="Cole ou clique em Buscar do site" style="flex:1;font-family:monospace;font-size:12px;">
+                        <button id="btnCopyToken" class="btn btn-secondary" style="width:auto;padding:10px 14px;margin:0;" title="Copiar token">&#128203;</button>
+                    </div>
+                    <p class="keywords-hint">Cole o token manualmente, fa&#231;a login acima, ou clique em <strong>Buscar do site</strong> se j&#225; estiver logado em liciteagora.com.br.</p>
+                </div>
+                <button id="btnFetchToken" class="btn btn-secondary" style="margin-bottom:8px;">&#127760; Buscar token do site (j&#225; estou logado)</button>
+                <button id="btnSaveToken" class="btn btn-primary">&#128190; Salvar Token</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Palavras-chave -->
+            <div class="section-title">Monitoramento</div>
+            <div class="form-group">
+                <label for="keywords">Palavras-chave (uma por linha)</label>
+                <textarea id="keywords" placeholder="COVID&#10;Medicamentos&#10;Software"></textarea>
+                <p class="keywords-hint">Deixe vazio para monitorar todos os preg&#245;es</p>
+            </div>
+            <button id="btnSaveKeywords" class="btn btn-primary">&#128190; Salvar Palavras-chave</button>
+        </div>
+    </div>
+    <script src="options.js"></script>
+</body>
+</html>

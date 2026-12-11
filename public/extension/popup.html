@@ -1,0 +1,120 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiciteAgora Monitor</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { width: 370px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #f8f9fa; color: #1f2937; }
+        header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 16px; display: flex; justify-content: space-between; align-items: center; }
+        .title { font-weight: 700; font-size: 15px; }
+        .actions { display: flex; gap: 8px; }
+        button { border: none; cursor: pointer; transition: all 0.2s; }
+        .icon-btn { width: 36px; height: 36px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2); color: white; font-size: 18px; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+        .icon-btn:hover { background: rgba(255,255,255,0.28); transform: translateY(-1px); }
+        .content { padding: 14px; max-height: 560px; overflow-y: auto; }
+        .loading { text-align: center; padding: 40px 20px; }
+        .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid #e5e7eb; border-top-color: #667eea; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .login-box { text-align: center; padding: 40px 20px; }
+        .icon-large { font-size: 52px; margin-bottom: 12px; }
+        .login-text { font-size: 13px; color: #9ca3af; margin-bottom: 16px; line-height: 1.5; }
+        .btn-primary { width: 100%; padding: 11px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 8px; font-weight: 600; font-size: 14px; }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(102,126,234,0.3); }
+        /* Section headers */
+        .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; margin-top: 12px; }
+        .section-head:first-child { margin-top: 0; }
+        .section-title { font-size: 11px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
+        .btn-icon-sm { background: transparent; border: 1px solid #e5e7eb; color: #6b7280; border-radius: 6px; padding: 2px 7px; font-size: 16px; line-height: 1.4; }
+        .btn-icon-sm:hover { background: #f3f4f6; color: #1f2937; }
+        .divider { height: 1px; background: #e5e7eb; margin: 14px 0; }
+        /* Session card */
+        .sessions-list { list-style: none; }
+        .session-item { background: white; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+        .session-item:hover { border-color: #c4b5fd; }
+        .session-header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .session-info { flex: 1; min-width: 0; }
+        .session-label { font-weight: 600; font-size: 13px; color: #1f2937; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 2px; }
+        .session-url { font-size: 11px; color: #9ca3af; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        /* Monitoring state badge */
+        .monitoring-state { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+        .monitor-badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .monitor-badge.active { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .monitor-badge.idle { background: #f9fafb; color: #9ca3af; border: 1px solid #e5e7eb; font-style: italic; }
+        .btn-clear-pick { background: transparent; border: none; color: #9ca3af; font-size: 11px; padding: 0 2px; cursor: pointer; }
+        .btn-clear-pick:hover { color: #ef4444; }
+        /* Session controls row */
+        .session-controls { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #f3f4f6; }
+        .btn-pick { padding: 5px 10px; background: #fff7ed; border: 1px solid #fed7aa; color: #c2410c; border-radius: 6px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+        .btn-pick:hover { background: #ffedd5; border-color: #f97316; }
+        .btn-pick:disabled { opacity: 0.5; cursor: default; }
+        .spacer { flex: 1; }
+        .btn-monitor { padding: 5px 10px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 6px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+        .btn-monitor:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(102,126,234,0.3); }
+        .btn-monitor.synced { background: #16a34a; cursor: pointer; }
+        .btn-monitor.synced:hover { background: #dc2626; box-shadow: 0 3px 8px rgba(220,38,38,0.3); }
+        .btn-remove { background: transparent; width: 28px; height: 28px; border: 1px solid #f3f4f6; color: #d1d5db; font-size: 13px; border-radius: 6px; flex-shrink: 0; margin-left: 6px; }
+        .btn-remove:hover { background: #fee2e2; border-color: #ef4444; color: #ef4444; }
+        /* Monitor list (server) */
+        .monitor-item { background: white; border: 1px solid #d1fae5; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .monitor-item .session-label { color: #065f46; font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .monitor-item .session-url { font-size: 11px; color: #9ca3af; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .monitor-info { flex: 1; min-width: 0; }
+        .btn-del-monitor { background: transparent; width: 28px; height: 28px; border: 1px solid #d1fae5; color: #6ee7b7; font-size: 14px; border-radius: 6px; flex-shrink: 0; margin-left: 8px; }
+        .btn-del-monitor:hover { background: #fee2e2; border-color: #ef4444; color: #ef4444; }
+        /* Empty */
+        .empty-state { text-align: center; padding: 20px; color: #9ca3af; }
+        .empty-icon { font-size: 36px; margin-bottom: 8px; }
+        .empty-text { font-size: 12px; line-height: 1.5; margin-bottom: 12px; }
+        .btn-pick-current { padding: 9px 16px; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); color: white; border-radius: 8px; font-size: 13px; font-weight: 700; border: none; cursor: pointer; }
+        .btn-pick-current:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(249,115,22,0.35); }
+        .empty-small { font-size: 11px; color: #d1d5db; text-align: center; padding: 8px 0; }
+        .toast { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); background: #1f2937; color: white; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 500; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; z-index: 99; }
+        .toast.show { opacity: 1; }
+        .content::-webkit-scrollbar { width: 5px; }
+        .content::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="title">&#127919; LiciteAgora Monitor</div>
+        <div class="actions">
+            <button id="btnDashboard" class="icon-btn" title="Dashboard">&#128202;</button>
+            <button id="btnSettings" class="icon-btn" title="Configura&#231;&#245;es">&#9881;&#65039;</button>
+        </div>
+    </header>
+    <div class="content">
+        <div id="loading" class="loading" style="display:none;"><div class="spinner"></div></div>
+        <div id="loginBox" class="login-box" style="display:none;">
+            <div class="icon-large">&#128273;</div>
+            <p class="login-text">Fa&#231;a login para come&#231;ar a monitorar preg&#245;es</p>
+            <button id="btnLoginSettings" class="btn-primary">&#9881;&#65039; Configurar agora</button>
+        </div>
+        <div id="mainBox" style="display:none;">
+
+            <div class="section-head">
+                <span class="section-title">Sess&#245;es abertas no navegador</span>
+                <button id="btnRefresh" class="btn-icon-sm" title="Atualizar">&#128260;</button>
+            </div>
+            <ul id="sessionsList" class="sessions-list"></ul>
+            <div id="emptyState" class="empty-state" style="display:none;">
+                <div class="empty-icon">&#128203;</div>
+                <div class="empty-text">Nenhuma sess&#227;o detectada automaticamente.<br>Use o bot&#227;o abaixo para marcar a &#225;rea na aba atual.</div>
+                <button id="btnPickCurrent" class="btn-pick-current">&#127919; Selecionar &#225;rea na aba atual</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="section-head">
+                <span class="section-title">Monitores ativos no servidor</span>
+            </div>
+            <ul id="monitorsList" class="sessions-list"></ul>
+            <div id="emptyMonitors" class="empty-small" style="display:none;">Nenhum monitor ativo ainda.</div>
+
+        </div>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script src="popup.js"></script>
+</body>
+</html>

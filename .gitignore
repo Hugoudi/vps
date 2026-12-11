@@ -1,0 +1,112 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+**/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+**/.next/
+/out/
+/uploads
+
+# backups — contém dados de clientes, nunca versionar
+/backup
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+app/*.log
+
+# env files (can opt-in for committing if needed)
+.env
+.env.local
+.env.*.local
+.local.env
+.env.production
+.env.production.local
+env-local-config.txt
+
+# unrelated subproject — not part of this app
+/querido-diario/
+
+# vercel
+.vercel
+
+# arquivos temporários / debug local
+build-output-latest.txt
+check-updatedat.mjs
+cnpj-test.json
+build-errors*.txt
+build-log*.txt
+build-output*.txt
+tsc-errors*.txt
+typecheck-errors*.txt
+force-deploy.txt
+app/next-build-output.txt
+app/ts7006-errors.txt
+scripts/output.txt
+pncp-compra.json
+pncp-response.json
+falhas.json
+resultado-*.json
+package-intelligence.json
+*-local.html
+test-welcome-*.html
+betha_*.html
+.git-commit-msg.txt
+
+# E2E — sessão autenticada nunca deve ser versionada
+e2e/.auth/session.json
+
+# Playwright artifacts
+playwright-report/
+test-results/
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+.vercel
+.env*.local
+
+# Querido Diario local dev
+querido-diario/data_collection/.local.env
+.env*
+pacote-validado.json
+.wa-session/
+
+# Scratch de auditoria / operação local — não versionar
+scripts/_*
+*.log
+nul
+preview-*.html
+reports/*.jsonlog
+.windsurfrules
+wa-evolution/.env
+wa-evolution/qr.png
+scripts/wa-qr.png
+scripts/wa-outbox.json
+
+# .example sao seguros (sem segredos) - manter versionados
+!.env.example
+!.env.production.example

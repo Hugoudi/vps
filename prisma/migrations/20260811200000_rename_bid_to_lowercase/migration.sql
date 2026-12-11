@@ -1,0 +1,1 @@
+-- No-op: column was already lowercase 'bid' in production database

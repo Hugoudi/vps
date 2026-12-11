@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LiciteAgora — Templates HTML</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    body { font-family: 'Inter', system-ui, sans-serif; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <header class="bg-white border-b border-gray-200">
+    <div class="max-w-6xl mx-auto px-6 h-20 flex items-center">
+      <img src="/Logo.png" alt="LiciteAgora" class="h-12 w-auto object-contain" />
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 py-16">
+    <div class="text-center mb-14">
+      <h1 class="text-3xl sm:text-4xl font-black text-gray-900 mb-4">Templates HTML</h1>
+      <p class="text-gray-500 max-w-xl mx-auto">Páginas estáticas das principais telas do LiciteAgora. Use para testes A/B, email marketing ou landing pages externas.</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Landing -->
+      <a href="./landing.html" class="group block bg-white rounded-2xl border border-gray-200 p-6 hover:shadow-lg hover:-translate-y-0.5 transition-all">
+        <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0v-4" /></svg>
+        </div>
+        <h3 class="font-bold text-gray-900 mb-1">Landing Page</h3>
+        <p class="text-sm text-gray-500">Página de vendas completa com hero, funcionalidades, planos e CTA.</p>
+      </a>
+
+      <!-- Signup -->
+      <a href="./signup.html" class="group block bg-white rounded-2xl border border-gray-200 p-6 hover:shadow-lg hover:-translate-y-0.5 transition-all">
+        <div class="w-12 h-12 rounded-xl bg-orange-50 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+        </div>
+        <h3 class="font-bold text-gray-900 mb-1">Cadastro (Signup)</h3>
+        <p class="text-sm text-gray-500">Formulário de criação de conta com foto e campos de preenchimento.</p>
+      </a>
+
+      <!-- Homologacao -->
+      <a href="./homologacao.html" class="group block bg-white rounded-2xl border border-gray-200 p-6 hover:shadow-lg hover:-translate-y-0.5 transition-all">
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+        </div>
+        <h3 class="font-bold text-gray-900 mb-1">Homologação de Contrato</h3>
+        <p class="text-sm text-gray-500">Página pública de contrato com dados do órgão, fornecedor e valor.</p>
+      </a>
+
+      <!-- Email -->
+      <a href="./email-alert.html" class="group block bg-white rounded-2xl border border-gray-200 p-6 hover:shadow-lg hover:-translate-y-0.5 transition-all">
+        <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+        </div>
+        <h3 class="font-bold text-gray-900 mb-1">Email de Alerta</h3>
+        <p class="text-sm text-gray-500">Template de email para alertas de licitações e vigência de contratos.</p>
+      </a>
+
+      <!-- Newsletter -->
+      <a href="./newsletter.html" class="group block bg-white rounded-2xl border border-gray-200 p-6 hover:shadow-lg hover:-translate-y-0.5 transition-all">
+        <div class="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" /></svg>
+        </div>
+        <h3 class="font-bold text-gray-900 mb-1">Newsletter</h3>
+        <p class="text-sm text-gray-500">Template de newsletter semanal com editais e oportunidades.</p>
+      </a>
+    </div>
+  </main>
+
+  <footer class="border-t border-gray-200 bg-white py-8 mt-20">
+    <div class="max-w-6xl mx-auto px-6 text-center text-xs text-gray-400">
+      © <span id="year"></span> LiciteAgora.com.br · Templates internos
+    </div>
+  </footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

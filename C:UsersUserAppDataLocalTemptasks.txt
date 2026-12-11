@@ -1,0 +1,2 @@
+ERRO: Argumento/op‡Æo inv lido - 'C:/Program Files/Git/query'.
+Digite "SCHTASKS /QUERY /?" para obter detalhes sobre o uso.
