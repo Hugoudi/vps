@@ -32,6 +32,10 @@ export async function GET(req: NextRequest) {
     const limite = Math.min(500, Math.max(1, parseInt(q.get("limite") ?? "100", 10) || 100));
     const provider = q.get("provider");
     const data = /^\d{4}-\d{2}-\d{2}$/.test(q.get("data") ?? "") ? q.get("data")! : undefined;
+    // Piso de valor configurável — default histórico R$5k. Crons de régua
+    // passam ?valorMinimo=1000 para incluir microempenhos (maioria dos docs).
+    const vmQ = parseInt(q.get("valorMinimo") ?? "5000", 10);
+    const valorMinimo = Math.max(0, isNaN(vmQ) ? 5000 : vmQ);
     const result = await runProspeccaoEnvio({
       limite,
       ...(provider === "brevo" || provider === "resend" ? { provider } : {}),
@@ -40,7 +44,7 @@ export async function GET(req: NextRequest) {
       // confirmou via probe SMTP (<30d em EmailValidado). Default off — o celular
       // valida em paralelo e o webhook do Resend suprime bounces retroativamente.
       somenteValidados: q.get("somenteValidados") === "1",
-      valorMinimo: 5000,
+      valorMinimo,
       campanha: "prospeccao_diaria",
       // Empenho primeiro: obrigação de entrega imediata — único convertido
       // real até agora (abriu 48s após envio, cadastrou em 26s).
