@@ -23,7 +23,7 @@ const securityHeaders = [
       "img-src 'self' data: blob: https://randomuser.me https://images.unsplash.com https://*.gov.br https://*.in.gov.br https://*.mercadopago.com https://*.mercadopago.com.br https://*.mercadolivre.com https://*.mercadolibre.com https://*.mlstatic.com https://*.tawk.to https://*.clarity.ms",
       "font-src 'self' https://*.tawk.to https://*.mlstatic.com",
       "connect-src 'self' https://challenges.cloudflare.com https://api.mercadopago.com https://www.mercadopago.com https://*.mercadopago.com https://*.mercadopago.com.br https://*.mercadolivre.com https://*.mercadolibre.com https://*.mlstatic.com https://*.tawk.to wss://*.tawk.to https://*.clarity.ms",
-      "frame-src https://challenges.cloudflare.com https://*.mercadopago.com https://*.mlstatic.com https://*.tawk.to",
+      "frame-src https://challenges.cloudflare.com https://*.mercadopago.com https://*.mercadopago.com.br https://*.mercadolivre.com https://*.mercadolibre.com https://*.mlstatic.com https://*.tawk.to",
       "frame-ancestors 'none'",
     ].join("; "),
   },
