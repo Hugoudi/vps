@@ -26,14 +26,15 @@ export async function GET(request: Request) {
   const authError = checkCronAuth(request);
   if (authError) return authError;
 
-  // DESABILITADO na Vercel — follow-ups rodam localmente via
-  // pipeline/followup.ts (agendado no Task Scheduler). O check de
-  // conversão em lib/outreach-followup.ts agora cobre também contas
-  // deletadas via FunnelEvent; para religar aqui, remova este return.
-  return NextResponse.json({ ok: true, disabled: true, enviados: 0, msg: "outreach-followup roda local (pipeline/followup.ts)" });
+  // Reativado na VPS (dez/2026): a cadência D4–D21 roda aqui via crontab
+  // local (run-cron.sh outreach-followup). O pipeline/followup.ts era o
+  // executor quando a app rodava na Vercel + worker Windows; morreu na
+  // migração e deixou ~5.6k sequências paradas no step 2.
+  const maxParam = parseInt(new URL(request.url).searchParams.get("max") ?? "100", 10);
+  const maxPerRun = Math.min(300, Math.max(1, isNaN(maxParam) ? 100 : maxParam));
 
   try {
-    const result = await runOutreachFollowup();
+    const result = await runOutreachFollowup({ maxPerRun });
     return NextResponse.json(result);
   } catch (error: unknown) {
     logger.error({ err: error }, "[outreach-followup] Erro");
